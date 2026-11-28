@@ -267,7 +267,9 @@ class WaitlistEntry(TimeStampedModel):
     def position(self) -> int:
         """Position among waiting entries of the section (1 = next)."""
         return WaitlistEntry.objects.filter(
-            section_id=self.section_id, status=WaitlistStatus.WAITING, requested_at__lte=self.requested_at
+            Q(requested_at__lt=self.requested_at) | Q(requested_at=self.requested_at, pk__lte=self.pk),
+            section_id=self.section_id,
+            status=WaitlistStatus.WAITING,
         ).count()
 
 

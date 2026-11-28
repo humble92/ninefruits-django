@@ -60,17 +60,19 @@ def positions(entries: list[Any]) -> dict[int, int]:
     from ninefruits.core.db import session_context
     from ninefruits.registration.models import WaitlistEntry
 
+    requested_ids = {entry.pk for entry in entries}
+    places: dict[int, int] = {}
+    counts: dict[int, int] = {}
     with session_context().system("registration.waitlist_count"):
-        waiting = list(
+        waiting = (
             WaitlistEntry.objects.filter(
                 section_id__in={entry.section_id for entry in entries}, status=WaitlistStatus.WAITING
-            ).values_list("section_id", "requested_at")
+            )
+            .order_by("requested_at", "id")
+            .values_list("section_id", "id")
         )
-    return {
-        entry.pk: sum(
-            1
-            for section_id, requested_at in waiting
-            if section_id == entry.section_id and requested_at <= entry.requested_at
-        )
-        for entry in entries
-    }
+        for section_id, entry_id in waiting:
+            counts[section_id] = counts.get(section_id, 0) + 1
+            if entry_id in requested_ids:
+                places[entry_id] = counts[section_id]
+    return places

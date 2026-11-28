@@ -142,3 +142,31 @@ def test_limits_registration_actions_per_user(setup: dict[str, Any], monkeypatch
         client.post(URL, {"action": "add_to_cart", "term": term.pk, "section_id": section.pk})
     page = act(client, term, "add_to_cart", section_id=section.pk)
     assert "Too many requests. Wait a minute and try again." in page
+
+
+def test_shows_stable_waitlist_positions_when_requests_share_a_timestamp(setup: dict[str, Any]) -> None:
+    import time_machine
+    from django.utils import timezone
+
+    client, term, section = setup["client"], setup["term"], setup["section"]
+    occupant = StudentRecordFactory()
+    EnrollStudent().handle(occupant, section, UserFactory(person=occupant.person))
+    second = Client()
+    second.force_login(UserFactory(person=StudentRecordFactory().person))
+    session_context().reset()
+
+    with time_machine.travel(timezone.now(), tick=False):
+        assert "Waitlist position 1" in act(client, term, "waitlist", section_id=section.pk)
+        page = act(second, term, "waitlist", section_id=section.pk)
+        assert "You are on the waitlist (position 2)." in page
+        assert "Waitlist position 2" in page
+        assert "Waitlist position 1" not in page
+
+    first_page = client.get(URL, {"term": term.pk}).content.decode()
+    assert "Waitlist position 1" in first_page
+    assert "Waitlist position 2" not in first_page
+    entries = list(WaitlistEntry.objects.filter(section=section).order_by("id"))
+    assert len(entries) == 2
+    assert entries[0].requested_at == entries[1].requested_at
+    act(client, term, "leave_waitlist", entry_id=entries[0].pk)
+    assert "Waitlist position 1" in second.get(URL, {"term": term.pk}).content.decode()

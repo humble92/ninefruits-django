@@ -186,7 +186,11 @@ class RegistrationView(LoginRequiredMixin, View):
             .select_related("section__course")
         )
         places = waitlist_positions(entries)
-        waitlist = [{"entry": entry, "label": entry.section.label(), "position": places[entry.pk]} for entry in entries]
+        waitlist = [
+            {"entry": entry, "label": entry.section.label(), "position": places[entry.pk]}
+            for entry in entries
+            if entry.pk in places
+        ]
         cart = [
             {
                 "item": item,
