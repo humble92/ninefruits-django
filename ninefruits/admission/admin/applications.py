@@ -28,6 +28,7 @@ from unfold.widgets import UnfoldAdminRadioSelectWidget, UnfoldAdminSelectWidget
 from ninefruits.adminpanel.mixins import ReadOnlyCatalogAdmin
 from ninefruits.adminpanel.navigation import NavigationGroup
 from ninefruits.admission.actions import DecideApplication, MatriculateApplicant, ReleaseDecisions, RespondToOffer
+from ninefruits.admission.actions.admission_types import SetApplicationAdmissionType
 from ninefruits.admission.enums import ApplicationStatus
 from ninefruits.admission.models import Application
 from ninefruits.institution.models import LookupValue
@@ -72,6 +73,25 @@ def _note(required: bool) -> forms.CharField:
         max_length=2000,
         widget=UnfoldAdminTextareaWidget(attrs={"rows": 3}),
     )
+
+
+class AdmissionTypeForm(BaseDialogForm):
+    admission_type = forms.ModelChoiceField(
+        queryset=LookupValue.objects.none(),
+        label=_("Admission type"),
+        widget=UnfoldAdminSelectWidget,
+    )
+    reason = forms.CharField(
+        label=pgettext_lazy("common", "Reason"), max_length=2000, widget=UnfoldAdminTextareaWidget(attrs={"rows": 3})
+    )
+
+    def __init__(self, request: HttpRequest, object_id: int | str | None = None, *args: Any, **kwargs: Any) -> None:
+        super().__init__(request, object_id, *args, **kwargs)
+        application = get_object_or_404(
+            Application.objects.visible_to(request.user).select_related("admission_cycle"), pk=object_id
+        )
+        self.fields["admission_type"].queryset = application.admission_cycle.staff_admission_types()  # type: ignore[attr-defined]
+        self.initial["admission_type"] = application.admission_type_id
 
 
 class AdmitForm(BaseDialogForm):
@@ -122,7 +142,15 @@ class ApplicationAdmin(ReadOnlyCatalogAdmin):
     ordering = ("submitted_at", "id")
     show_full_result_count = False
     actions = ("release_selected", "matriculate_selected")
-    actions_detail = ("start_review", "admit", "reject", "release", "matriculate", "record_response")
+    actions_detail = (
+        "set_admission_type",
+        "start_review",
+        "admit",
+        "reject",
+        "release",
+        "matriculate",
+        "record_response",
+    )
     readonly_fields = (
         "application_number",
         "status_badge",
@@ -313,6 +341,14 @@ class ApplicationAdmin(ReadOnlyCatalogAdmin):
             return None
         return Application.objects.visible_to(request.user).filter(pk=object_id).first()
 
+    def has_set_admission_type_permission(self, request: HttpRequest, object_id: Any = None) -> bool:
+        application = self._find(request, object_id)
+        return (
+            application is not None
+            and request.user.has_perm("review", application)
+            and SetApplicationAdmissionType.can_change(application)
+        )
+
     def has_start_review_permission(self, request: HttpRequest, object_id: Any = None) -> bool:
         application = self._find(request, object_id)
         return (
@@ -371,6 +407,23 @@ class ApplicationAdmin(ReadOnlyCatalogAdmin):
             if success:
                 messages.success(request, success)
         return self._back(application)
+
+    @action(
+        description=_("Set admission type"),
+        url_path="set-admission-type",
+        permissions=["set_admission_type"],
+        dialog={"title": _("Set admission type"), "form_class": AdmissionTypeForm},
+    )
+    def set_admission_type(self, request: HttpRequest, form: AdmissionTypeForm, object_id: Any) -> HttpResponse:
+        application = self._application(request, object_id)
+        return self._run(
+            request,
+            application,
+            lambda: SetApplicationAdmissionType().handle(
+                application, form.cleaned_data["admission_type"].pk, form.cleaned_data["reason"], request.user
+            ),
+            None,
+        )
 
     @action(
         description=_("Start review"),

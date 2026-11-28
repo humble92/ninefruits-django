@@ -107,6 +107,20 @@ offer response (original livewire/portal/application-detail).{% endcomment %}
                         </select>
                         {% for error in errors.program_id %}<p class="mt-1 text-sm text-red-600">{{ error }}</p>{% endfor %}
                     </div>
+                    {% if has_admission_types %}
+                        <div>
+                            <label for="admission_type_id" class="block text-sm font-medium">{% translate "Admission type" %}</label>
+                            {% if single_admission_type %}
+                                <p id="admission_type_id" class="mt-1">{{ single_admission_type.name }}</p>
+                            {% else %}
+                                <select id="admission_type_id" name="admission_type_id" class="mt-1 w-full rounded border border-zinc-300 px-3 py-2">
+                                    <option value="">—</option>
+                                    {% for choice in admission_types %}<option value="{{ choice.pk }}" {% if choice.pk|stringformat:"s" == values.admission_type_id|stringformat:"s" %}selected{% endif %}>{{ choice.name }}</option>{% endfor %}
+                                </select>
+                            {% endif %}
+                            {% for error in errors.admission_type_id %}<p class="mt-1 text-sm text-red-600">{{ error }}</p>{% endfor %}
+                        </div>
+                    {% endif %}
                     <div>
                         <label for="previous_school_name" class="block text-sm font-medium">{% translate "Previous school" %}</label>
                         <input id="previous_school_name" name="previous_school_name" type="text" value="{{ values.previous_school_name|default_if_none:'' }}" class="mt-1 w-full rounded border border-zinc-300 px-3 py-2">
@@ -165,6 +179,9 @@ offer response (original livewire/portal/application-detail).{% endcomment %}
             <dl class="grid gap-3 text-sm sm:grid-cols-[12rem_1fr]">
                 <dt class="text-zinc-500">{% translate "Program" context "security" %}</dt><dd>{{ application.program.name }}</dd>
                 <dt class="text-zinc-500">{% translate "Submitted" context "admissions.fields" %}</dt><dd>{{ application.submitted_at|lll|default:"-" }}</dd>
+                {% if application.admission_type %}
+                    <dt class="text-zinc-500">{% translate "Admission type" %}</dt><dd>{{ application.admission_type.name }}</dd>
+                {% endif %}
                 <dt class="text-zinc-500">{% translate "Previous school" %}</dt><dd>{{ application.previous_school_name|default:"-" }}</dd>
             </dl>
         </section>

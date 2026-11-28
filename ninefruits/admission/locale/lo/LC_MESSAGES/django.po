@@ -915,3 +915,15 @@ msgstr "ສົ່ງລິ້ງໃໝ່ແລ້ວ."
 #: ninefruits/admission/notifications.py
 msgid "View application"
 msgstr "ເບິ່ງໃບສະໝັກ"
+
+msgid "Allowed admission types"
+msgstr "ປະເພດການເຂົ້າຮຽນທີ່ອະນຸຍາດ"
+
+msgid "One type is assigned automatically. With multiple types, applicants choose one. Leave empty to collect no admission type on the application form."
+msgstr "ຖ້າມີປະເພດດຽວ ລະບົບຈະກຳນົດໃຫ້ອັດຕະໂນມັດ. ຖ້າມີຫຼາຍປະເພດ ຜູ້ສະໝັກຈະເລືອກເອງ. ປ່ອຍຫວ່າງຖ້າບໍ່ເກັບຂໍ້ມູນນີ້."
+
+msgid "Set admission type"
+msgstr "ກຳນົດປະເພດການເຂົ້າຮຽນ"
+
+msgid "Select an admission type allowed for this cycle."
+msgstr "ເລືອກປະເພດທີ່ອະນຸຍາດໃນຮອບນີ້."

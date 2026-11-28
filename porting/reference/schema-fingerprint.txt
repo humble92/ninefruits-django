@@ -72,6 +72,9 @@ column: public.additional_program_requests.student_record_id bigint not null
 column: public.additional_program_requests.student_record_program_id bigint
 column: public.additional_program_requests.term_id bigint not null
 column: public.additional_program_requests.updated_at timestamp(0) with time zone
+column: public.admission_cycle_admission_types.admission_cycle_id bigint not null
+column: public.admission_cycle_admission_types.admission_type_id bigint not null
+column: public.admission_cycle_admission_types.id bigint not null identity d
 column: public.admission_cycle_document_types.admission_cycle_id bigint not null
 column: public.admission_cycle_document_types.created_at timestamp(0) with time zone
 column: public.admission_cycle_document_types.document_type_id bigint not null
@@ -1296,6 +1299,13 @@ constraint: public.additional_program_requests additional_program_requests_stude
 constraint: public.additional_program_requests additional_program_requests_student_record_program_id_foreign FOREIGN KEY (student_record_program_id) REFERENCES student_record_programs(id) ON DELETE SET NULL
 constraint: public.additional_program_requests additional_program_requests_term_id_foreign FOREIGN KEY (term_id) REFERENCES terms(id) ON DELETE RESTRICT
 constraint: public.additional_program_requests additional_program_requests_term_id_not_null NOT NULL term_id
+constraint: public.admission_cycle_admission_types admission_cycle_admission_typ_admission_cycle_id_admission__key UNIQUE (admission_cycle_id, admission_type_id)
+constraint: public.admission_cycle_admission_types admission_cycle_admission_types_admission_cycle_id_fkey FOREIGN KEY (admission_cycle_id) REFERENCES admission_cycles(id) ON DELETE CASCADE
+constraint: public.admission_cycle_admission_types admission_cycle_admission_types_admission_cycle_id_not_null NOT NULL admission_cycle_id
+constraint: public.admission_cycle_admission_types admission_cycle_admission_types_admission_type_id_fkey FOREIGN KEY (admission_type_id) REFERENCES lookup_values(id) ON DELETE RESTRICT
+constraint: public.admission_cycle_admission_types admission_cycle_admission_types_admission_type_id_not_null NOT NULL admission_type_id
+constraint: public.admission_cycle_admission_types admission_cycle_admission_types_id_not_null NOT NULL id
+constraint: public.admission_cycle_admission_types admission_cycle_admission_types_pkey PRIMARY KEY (id)
 constraint: public.admission_cycle_document_types admission_cycle_document_types_admission_cycle_id_document_type UNIQUE (admission_cycle_id, document_type_id)
 constraint: public.admission_cycle_document_types admission_cycle_document_types_admission_cycle_id_foreign FOREIGN KEY (admission_cycle_id) REFERENCES admission_cycles(id) ON DELETE CASCADE
 constraint: public.admission_cycle_document_types admission_cycle_document_types_admission_cycle_id_not_null NOT NULL admission_cycle_id
@@ -2482,6 +2492,10 @@ grant: public.additional_program_requests app_runtime DELETE
 grant: public.additional_program_requests app_runtime INSERT
 grant: public.additional_program_requests app_runtime SELECT
 grant: public.additional_program_requests app_runtime UPDATE
+grant: public.admission_cycle_admission_types app_runtime DELETE
+grant: public.admission_cycle_admission_types app_runtime INSERT
+grant: public.admission_cycle_admission_types app_runtime SELECT
+grant: public.admission_cycle_admission_types app_runtime UPDATE
 grant: public.admission_cycle_document_types app_runtime DELETE
 grant: public.admission_cycle_document_types app_runtime INSERT
 grant: public.admission_cycle_document_types app_runtime SELECT
@@ -3024,6 +3038,8 @@ index: CREATE UNIQUE INDEX academic_years_pkey ON public.academic_years USING bt
 index: CREATE UNIQUE INDEX activity_log_pkey ON audit.activity_log USING btree (id)
 index: CREATE UNIQUE INDEX additional_program_requests_pkey ON public.additional_program_requests USING btree (id)
 index: CREATE UNIQUE INDEX additional_program_requests_single_pending_unique ON public.additional_program_requests USING btree (student_record_id, program_id) WHERE ((status)::text = 'requested'::text)
+index: CREATE UNIQUE INDEX admission_cycle_admission_typ_admission_cycle_id_admission__key ON public.admission_cycle_admission_types USING btree (admission_cycle_id, admission_type_id)
+index: CREATE UNIQUE INDEX admission_cycle_admission_types_pkey ON public.admission_cycle_admission_types USING btree (id)
 index: CREATE UNIQUE INDEX admission_cycle_document_types_admission_cycle_id_document_type ON public.admission_cycle_document_types USING btree (admission_cycle_id, document_type_id)
 index: CREATE UNIQUE INDEX admission_cycle_document_types_pkey ON public.admission_cycle_document_types USING btree (id)
 index: CREATE UNIQUE INDEX admission_cycle_programs_admission_cycle_id_program_id_unique ON public.admission_cycle_programs USING btree (admission_cycle_id, program_id)
@@ -3358,6 +3374,8 @@ relation: public.academic_years kind=r rls=false force_rls=false
 relation: public.academic_years_id_seq kind=S rls=false force_rls=false
 relation: public.additional_program_requests kind=r rls=true force_rls=false
 relation: public.additional_program_requests_id_seq kind=S rls=false force_rls=false
+relation: public.admission_cycle_admission_types kind=r rls=false force_rls=false
+relation: public.admission_cycle_admission_types_id_seq kind=S rls=false force_rls=false
 relation: public.admission_cycle_document_types kind=r rls=false force_rls=false
 relation: public.admission_cycle_document_types_id_seq kind=S rls=false force_rls=false
 relation: public.admission_cycle_programs kind=r rls=false force_rls=false
@@ -3571,6 +3589,8 @@ trigger: CREATE TRIGGER activity_log_before_change_prevent_modification BEFORE D
 trigger: CREATE TRIGGER activity_log_before_insert_row_hash BEFORE INSERT ON audit.activity_log FOR EACH ROW EXECUTE FUNCTION audit.set_row_hash() enabled=O
 trigger: CREATE TRIGGER additional_program_requests_after_truncate_audit AFTER TRUNCATE ON public.additional_program_requests FOR EACH STATEMENT EXECUTE FUNCTION audit.record_change() enabled=O
 trigger: CREATE TRIGGER additional_program_requests_after_write_audit AFTER INSERT OR DELETE OR UPDATE ON public.additional_program_requests FOR EACH ROW EXECUTE FUNCTION audit.record_change() enabled=O
+trigger: CREATE TRIGGER admission_cycle_admission_types_after_truncate_audit AFTER TRUNCATE ON public.admission_cycle_admission_types FOR EACH STATEMENT EXECUTE FUNCTION audit.record_change() enabled=O
+trigger: CREATE TRIGGER admission_cycle_admission_types_after_write_audit AFTER INSERT OR DELETE OR UPDATE ON public.admission_cycle_admission_types FOR EACH ROW EXECUTE FUNCTION audit.record_change() enabled=O
 trigger: CREATE TRIGGER admission_cycle_document_types_after_truncate_audit AFTER TRUNCATE ON public.admission_cycle_document_types FOR EACH STATEMENT EXECUTE FUNCTION audit.record_change() enabled=O
 trigger: CREATE TRIGGER admission_cycle_document_types_after_write_audit AFTER INSERT OR DELETE OR UPDATE ON public.admission_cycle_document_types FOR EACH ROW EXECUTE FUNCTION audit.record_change() enabled=O
 trigger: CREATE TRIGGER admission_cycle_programs_after_truncate_audit AFTER TRUNCATE ON public.admission_cycle_programs FOR EACH STATEMENT EXECUTE FUNCTION audit.record_change() enabled=O

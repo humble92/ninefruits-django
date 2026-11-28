@@ -914,3 +914,15 @@ msgstr "入試"
 #: ninefruits/admission/views/public.py
 msgid "A new link was sent."
 msgstr "新しいリンクを送信しました。"
+
+msgid "Allowed admission types"
+msgstr "許可する入学区分"
+
+msgid "One type is assigned automatically. With multiple types, applicants choose one. Leave empty to collect no admission type on the application form."
+msgstr "1件の場合は自動設定され、複数の場合は志願者が選択します。未設定の場合は出願フォームで入力を求めません。"
+
+msgid "Set admission type"
+msgstr "入学区分を設定"
+
+msgid "Select an admission type allowed for this cycle."
+msgstr "この募集回で許可されている入学区分を選んでください。"

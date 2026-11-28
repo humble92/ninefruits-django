@@ -1,0 +1,1 @@
+-- @apply admission/cycle_admission_types.sql

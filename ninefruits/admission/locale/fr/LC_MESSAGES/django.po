@@ -916,3 +916,15 @@ msgstr "Admissions"
 #: ninefruits/admission/views/public.py
 msgid "A new link was sent."
 msgstr "Un nouveau lien a été envoyé."
+
+msgid "Allowed admission types"
+msgstr "Types d’admission autorisés"
+
+msgid "One type is assigned automatically. With multiple types, applicants choose one. Leave empty to collect no admission type on the application form."
+msgstr "Un seul type est attribué automatiquement. S’il y en a plusieurs, le candidat en choisit un. Laissez vide pour ne pas demander de type dans le formulaire."
+
+msgid "Set admission type"
+msgstr "Définir le type d’admission"
+
+msgid "Select an admission type allowed for this cycle."
+msgstr "Sélectionnez un type d’admission autorisé pour cette session."

@@ -913,3 +913,15 @@ msgstr "새 링크를 보냈습니다."
 #: ninefruits/admission/notifications.py
 msgid "View application"
 msgstr "지원서 보기"
+
+msgid "Allowed admission types"
+msgstr "허용 입학 구분"
+
+msgid "One type is assigned automatically. With multiple types, applicants choose one. Leave empty to collect no admission type on the application form."
+msgstr "한 개를 지정하면 자동으로 입력되며, 여러 개를 지정하면 지원자가 선택합니다. 비워 두면 지원서에서 입학 구분을 받지 않습니다."
+
+msgid "Set admission type"
+msgstr "입학 구분 지정"
+
+msgid "Select an admission type allowed for this cycle."
+msgstr "이 모집 회차에서 허용하는 입학 구분을 선택하세요."

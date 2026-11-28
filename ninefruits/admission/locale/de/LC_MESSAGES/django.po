@@ -916,3 +916,15 @@ msgstr "Zulassung"
 #: ninefruits/admission/views/public.py
 msgid "A new link was sent."
 msgstr "Ein neuer Link wurde gesendet."
+
+msgid "Allowed admission types"
+msgstr "Zulässige Zulassungsarten"
+
+msgid "One type is assigned automatically. With multiple types, applicants choose one. Leave empty to collect no admission type on the application form."
+msgstr "Bei einer Art erfolgt die Zuordnung automatisch. Bei mehreren wählen die Bewerbenden. Leer lassen, um keine Zulassungsart abzufragen."
+
+msgid "Set admission type"
+msgstr "Zulassungsart festlegen"
+
+msgid "Select an admission type allowed for this cycle."
+msgstr "Wählen Sie eine für diese Runde zulässige Zulassungsart."

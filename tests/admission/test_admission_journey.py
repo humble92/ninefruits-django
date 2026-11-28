@@ -15,9 +15,10 @@ from django.utils import timezone
 
 from ninefruits.admission.actions import DecideApplication, MatriculateApplicant
 from ninefruits.admission.enums import ApplicationStatus
-from ninefruits.admission.models import AdmissionCycle, Application
+from ninefruits.admission.models import ADMISSION_TYPE_LOOKUP, AdmissionCycle, Application
 from ninefruits.audit.models import ActivityLog
 from ninefruits.core.targeting import TargetCriteria
+from ninefruits.institution.models import LookupValue
 from ninefruits.organization.models import Program
 from ninefruits.person.enums import StudentStatus
 from ninefruits.person.models import StudentRecord
@@ -71,12 +72,23 @@ def signed_in(user: User) -> Client:
 
 
 def submitted_application(
-    client: Client, user: User, cycle: AdmissionCycle, program: Program, document: Any, capture: Any
+    client: Client,
+    user: User,
+    cycle: AdmissionCycle,
+    program: Program,
+    document: Any,
+    capture: Any,
+    admission_type: LookupValue | None = None,
 ) -> Application:
     response = client.post("/portal/applications/", {"cycle": cycle.pk, "program": program.pk})
     application = Application.objects.get(person_id=user.person_id, admission_cycle=cycle)
     assert response.status_code == 302
     assert response["Location"] == f"/portal/applications/{application.pk}/"
+
+    if admission_type is not None:
+        form = client.get(f"/portal/applications/{application.pk}/").content.decode()
+        assert 'name="admission_type_id"' in form
+        assert str(admission_type.name) in form
 
     person = application.person
     with capture(execute=True):
@@ -88,6 +100,7 @@ def submitted_application(
                 "given_name": person.given_name or "",
                 "birth_date": "2007-04-05",
                 "program_id": program.pk,
+                **({"admission_type_id": admission_type.pk} if admission_type is not None else {}),
                 "previous_school_name": "Hanbit High School",
                 "personal_statement": "I want to study here.",
                 f"document_{document.pk}": fake_pdf("diploma.pdf"),
@@ -136,9 +149,13 @@ def test_takes_one_account_from_registration_to_a_student_who_can_register_for_c
 
     # Application
     mail.outbox.clear()
+    types = LookupValue.objects.of_type(ADMISSION_TYPE_LOOKUP)
+    freshman, transfer = types.get(code="freshman"), types.get(code="transfer")
+    cycle.admission_types.set([freshman, transfer])
     application = submitted_application(
-        applicant, user, cycle, program, world["diploma"], django_capture_on_commit_callbacks
+        applicant, user, cycle, program, world["diploma"], django_capture_on_commit_callbacks, freshman
     )
+    assert application.admission_type_id == freshman.pk
     authorization().flush()
 
     assert application.status == ApplicationStatus.SUBMITTED
@@ -159,6 +176,13 @@ def test_takes_one_account_from_registration_to_a_student_who_can_register_for_c
     # Staff use their own browser session.
     staff = signed_in(officer)
     assert staff.get(f"/admin/admission/application/{application.pk}/change/").status_code == 200
+    response = staff.post(
+        f"/admin/admission/application/{application.pk}/set-admission-type/",
+        {"_form_submitted": "1", "admission_type": transfer.pk, "reason": "Verified transfer records"},
+    )
+    assert response.status_code == 302
+    application.refresh_from_db()
+    assert application.admission_type_id == transfer.pk
     with django_capture_on_commit_callbacks(execute=True):
         response = staff.post(f"/admin/admission/application/{application.pk}/release/", {"_form_submitted": "1"})
     assert response.status_code == 302
@@ -178,6 +202,7 @@ def test_takes_one_account_from_registration_to_a_student_who_can_register_for_c
 
     assert record.person_id == user.person_id
     assert record.admission_term_id == term.pk
+    assert record.admission_type_id == transfer.pk
     assert record.admission_date == term.start_date
     application.refresh_from_db()
     assert application.student_record_id == record.pk

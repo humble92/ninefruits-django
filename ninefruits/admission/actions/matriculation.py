@@ -12,6 +12,7 @@ from django.db.models import Q, QuerySet
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from ninefruits.admission.actions.admission_types import resolve_admission_type
 from ninefruits.admission.enums import ApplicationStatus
 from ninefruits.admission.models import Application
 from ninefruits.admission.settings import AdmissionSettings
@@ -41,6 +42,13 @@ class MatriculateApplicant:
         ensure_ready(application)
 
         with session_context().system("matriculation"), transaction.atomic():
+            application = Application.objects.select_for_update().get(pk=application.pk)
+            if not application.is_in_scope_of(matriculated_by, Permission.APPLICATIONS_MATRICULATE):
+                raise PermissionDenied
+            ensure_ready(application)
+            application.admission_type_id = application.admission_type_id or resolve_admission_type(
+                application.admission_cycle, application.admission_type_id, required=True
+            )
             record = self.register_student.handle(
                 application.person,
                 application.program,
@@ -53,7 +61,7 @@ class MatriculateApplicant:
             )
             application.student_record = record
             application.matriculated_at = timezone.now()
-            application.save(update_fields=["student_record", "matriculated_at", "updated_at"])
+            application.save(update_fields=["admission_type", "student_record", "matriculated_at", "updated_at"])
             audit(
                 "application.matriculated",
                 application,

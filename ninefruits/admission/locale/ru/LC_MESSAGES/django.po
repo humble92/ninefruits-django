@@ -917,3 +917,15 @@ msgstr "Приём"
 #: ninefruits/admission/views/public.py
 msgid "A new link was sent."
 msgstr "Новая ссылка отправлена."
+
+msgid "Allowed admission types"
+msgstr "Допустимые типы поступления"
+
+msgid "One type is assigned automatically. With multiple types, applicants choose one. Leave empty to collect no admission type on the application form."
+msgstr "Если тип один, он назначается автоматически. Если типов несколько, абитуриент выбирает один. Оставьте поле пустым, чтобы не запрашивать тип в заявлении."
+
+msgid "Set admission type"
+msgstr "Указать тип поступления"
+
+msgid "Select an admission type allowed for this cycle."
+msgstr "Выберите тип поступления, допустимый для этой кампании."

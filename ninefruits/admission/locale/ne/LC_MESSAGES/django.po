@@ -917,3 +917,15 @@ msgstr "भर्ना"
 #: ninefruits/admission/views/public.py
 msgid "A new link was sent."
 msgstr "नयाँ लिङ्क पठाइयो।"
+
+msgid "Allowed admission types"
+msgstr "अनुमति दिइएका भर्नाका प्रकारहरू"
+
+msgid "One type is assigned automatically. With multiple types, applicants choose one. Leave empty to collect no admission type on the application form."
+msgstr "एउटा प्रकार भए स्वतः तोकिन्छ। एकभन्दा बढी भए आवेदकले एउटा छान्छन्। आवेदनमा भर्नाको प्रकार नसोध्ने भए खाली छोड्नुहोस्।"
+
+msgid "Set admission type"
+msgstr "भर्नाको प्रकार तोक्नुहोस्"
+
+msgid "Select an admission type allowed for this cycle."
+msgstr "यस भर्ना चरणका लागि अनुमति दिइएको प्रकार छान्नुहोस्।"

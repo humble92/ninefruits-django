@@ -12,16 +12,16 @@ from django.db import IntegrityError, connection, transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from ninefruits.admission.actions.admission_types import resolve_admission_type
 from ninefruits.admission.enums import ApplicationStatus
 from ninefruits.admission.models import (
-    ADMISSION_TYPE_LOOKUP,
     AdmissionCycle,
     AdmissionCycleDocumentType,
     Application,
 )
 from ninefruits.admission.settings import AdmissionSettings
 from ninefruits.audit.logger import audit
-from ninefruits.institution.models import Country, LookupValue
+from ninefruits.institution.models import Country
 from ninefruits.media.models import Media
 from ninefruits.media.services import FileUnacceptableForCollection, add_media, delete_media
 from ninefruits.organization.models import Program
@@ -54,6 +54,7 @@ class StartApplication:
                     person_id=applicant.person_id,
                     program=program,
                     org_unit_id=program.org_unit_id,
+                    admission_type_id=resolve_admission_type(cycle, None),
                 )
         except IntegrityError as error:
             if getattr(error.__cause__, "sqlstate", None) != "23505":
@@ -98,7 +99,9 @@ class UpdateApplication:
     """The applicant edits a draft. Changes are recorded by the data audit trigger; drafts are
     not business decisions, so no audit entry with a reason."""
 
+    @transaction.atomic
     def handle(self, application: Application, data: dict[str, Any], applicant: Any) -> Application:
+        application.refresh_from_db(from_queryset=Application.objects.select_for_update())
         ensure_editable_by(application, applicant)
         submitted = {key: value for key, value in data.items() if key in Application.APPLICANT_FIELDS}
         form = _ApplicationForm(data={key: "" if value is None else value for key, value in submitted.items()})
@@ -117,12 +120,9 @@ class UpdateApplication:
         country_id = cleaned.get("previous_school_country_id")
         if country_id and not Country.objects.filter(pk=country_id).exists():
             raise ValidationError({"previous_school_country_id": _("Select a valid choice.")})
-        admission_type_id = cleaned.get("admission_type_id")
-        if (
-            admission_type_id
-            and not LookupValue.objects.of_type(ADMISSION_TYPE_LOOKUP).filter(pk=admission_type_id).exists()
-        ):
-            raise ValidationError({"admission_type_id": _("Select a valid choice.")})
+        cleaned["admission_type_id"] = resolve_admission_type(
+            application.admission_cycle, cleaned.get("admission_type_id", application.admission_type_id)
+        )
 
         for key, value in cleaned.items():
             if key == "program_id":
@@ -256,16 +256,20 @@ class SubmitApplication:
         cycle = application.admission_cycle
         if not cycle.is_accepting_applications():
             raise ValidationError({"status": _("This cycle is not taking applications.")})
-        self.ensure_complete(application)
-
         with transaction.atomic():
+            application = Application.objects.select_for_update().get(pk=application.pk)
+            ensure_editable_by(application, applicant)
+            self.ensure_complete(application)
+            application.admission_type_id = resolve_admission_type(cycle, application.admission_type_id, required=True)
             with connection.cursor() as cursor:
                 cursor.execute(_NEXT_NUMBER_SQL, [cycle.pk])
                 number = int(cursor.fetchone()[0])
             application.status = ApplicationStatus.SUBMITTED
             application.application_number = f"{cycle.code}-{number:05d}"
             application.submitted_at = timezone.now()
-            application.save(update_fields=["status", "application_number", "submitted_at", "updated_at"])
+            application.save(
+                update_fields=["status", "admission_type", "application_number", "submitted_at", "updated_at"]
+            )
 
         audit(
             "application.submitted",

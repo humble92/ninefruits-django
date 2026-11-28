@@ -10,7 +10,7 @@ from django.test import Client
 from django.utils.html import escape
 
 from ninefruits.admission.enums import ApplicationStatus
-from ninefruits.admission.models import DOCUMENT_TYPE_LOOKUP, AdmissionCycle, Application
+from ninefruits.admission.models import ADMISSION_TYPE_LOOKUP, DOCUMENT_TYPE_LOOKUP, AdmissionCycle, Application
 from ninefruits.institution.models import LookupValue
 from ninefruits.organization.models import Program
 from ninefruits.person.models import StudentRecord
@@ -74,6 +74,7 @@ def test_renders_the_admission_pages_in_korean_and_chinese(manager: User) -> Non
 def test_creates_a_cycle_with_programs_and_documents(manager: User) -> None:
     program = Program.objects.effective_on().first()
     document = LookupValue.objects.of_type(DOCUMENT_TYPE_LOOKUP).first()
+    admission_type = LookupValue.objects.of_type(ADMISSION_TYPE_LOOKUP).get(code="freshman")
     assert program is not None and document is not None
 
     response = signed_in(manager).post(
@@ -85,6 +86,7 @@ def test_creates_a_cycle_with_programs_and_documents(manager: User) -> None:
             "opens_at_0": "2028-01-02",
             "opens_at_1": "09:00",
             "is_published": "on",
+            "allowed_admission_types": [str(admission_type.pk)],
             "programs-TOTAL_FORMS": "1",
             "programs-INITIAL_FORMS": "0",
             "programs-0-program": str(program.pk),
@@ -101,6 +103,7 @@ def test_creates_a_cycle_with_programs_and_documents(manager: User) -> None:
     assert cycle.is_rolling()
     assert cycle.programs.get().capacity == 40
     assert cycle.document_types.count() == 1
+    assert cycle.admission_types.get() == admission_type
 
 
 def test_lists_submitted_applications_but_never_drafts_and_releases_decisions_in_bulk(manager: User) -> None:

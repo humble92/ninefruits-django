@@ -25,6 +25,7 @@ from ninefruits.adminpanel.navigation import NavigationGroup
 from ninefruits.admission.actions import ReleaseDecisions
 from ninefruits.admission.enums import ApplicationStatus
 from ninefruits.admission.models import (
+    ADMISSION_TYPE_LOOKUP,
     DOCUMENT_TYPE_LOOKUP,
     AdmissionCycle,
     AdmissionCycleDocumentType,
@@ -49,11 +50,24 @@ class AdmissionCycleForm(forms.ModelForm):  # type: ignore[type-arg]
         label=pgettext_lazy("admissions", "Description"), required=False, textarea=True, max_length=2000
     )
 
+    allowed_admission_types = forms.ModelMultipleChoiceField(
+        queryset=LookupValue.objects.of_type(ADMISSION_TYPE_LOOKUP)
+        .filter(is_active=True)
+        .order_by("sort_order", "code"),
+        required=False,
+        label=_("Allowed admission types"),
+        help_text=_(
+            "One type is assigned automatically. With multiple types, applicants choose one. "
+            "Leave empty to collect no admission type on the application form."
+        ),
+    )
+
     class Meta:
         model = AdmissionCycle
         fields = (
             "code",
             "is_published",
+            "allowed_admission_types",
             "name",
             "description",
             "opens_at",
@@ -61,6 +75,11 @@ class AdmissionCycleForm(forms.ModelForm):  # type: ignore[type-arg]
             "should_release_decisions_immediately",
             "offer_response_days",
         )
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.initial["allowed_admission_types"] = self.instance.admission_types.all()
 
     def clean_code(self) -> str:
         code = str(self.cleaned_data["code"]).strip()
@@ -170,6 +189,7 @@ class AdmissionCycleAdmin(ReferenceAdmin):
             {
                 "fields": (
                     ("code", "is_published"),
+                    "allowed_admission_types",
                     "name",
                     "description",
                     ("opens_at", "closes_at"),
@@ -178,6 +198,10 @@ class AdmissionCycleAdmin(ReferenceAdmin):
             },
         ),
     )
+
+    def save_related(self, request: HttpRequest, form: Any, formsets: Any, change: bool) -> None:
+        super().save_related(request, form, formsets, change)
+        form.instance.admission_types.set(form.cleaned_data["allowed_admission_types"])
 
     def has_view_permission(self, request: HttpRequest, obj: Any = None) -> bool:
         return self.policy_allows(request, "view_any", AdmissionCycle)

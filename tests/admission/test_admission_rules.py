@@ -21,10 +21,14 @@ from ninefruits.admission.actions import (
     RespondToOffer,
     StartApplication,
     SubmitApplication,
+    UpdateApplication,
     WithdrawApplication,
 )
+from ninefruits.admission.actions.admission_types import SetApplicationAdmissionType
 from ninefruits.admission.enums import ApplicationStatus
-from ninefruits.admission.models import Application
+from ninefruits.admission.models import ADMISSION_TYPE_LOOKUP, Application
+from ninefruits.audit.models import ActivityLog
+from ninefruits.institution.models import LookupValue
 from ninefruits.person.actions import MergePeople
 from ninefruits.security.enums import Permission, ScopeType
 from ninefruits.security.models import User
@@ -299,3 +303,41 @@ def test_moves_applications_when_merging_a_duplicate_applicant_into_an_earlier_p
     ApplicationFactory(admission_cycle=world["cycle"], program=world["other_program"], submitted=True, person=other)
 
     assert errors_of(lambda: MergePeople().handle(other, graduate, "Same person", registrar)) == ["target_id"]
+
+
+def test_assigns_single_type_and_requires_valid_choices_when_multiple_types_are_allowed(world: dict[str, Any]) -> None:
+    applicant, reviewer, program = world["applicant"], world["reviewer"], world["program"]
+    catalog = {choice.code: choice for choice in LookupValue.objects.of_type(ADMISSION_TYPE_LOOKUP)}
+    single = AdmissionCycleFactory(programs=[program])
+    single.admission_types.add(catalog["freshman"])
+    single_draft = StartApplication().handle(applicant, single, program)
+    assert single_draft.admission_type_id == catalog["freshman"].pk
+    single.admission_types.set([catalog["transfer"]])
+    assert UpdateApplication().handle(single_draft, {}, applicant).admission_type_id == catalog["transfer"].pk
+
+    multiple = AdmissionCycleFactory(programs=[program])
+    multiple.admission_types.add(catalog["freshman"], catalog["transfer"])
+    draft = StartApplication().handle(applicant, multiple, program)
+    update = UpdateApplication()
+    update.handle(draft, {"previous_school_name": "Hanbit", "personal_statement": "I want to study."}, applicant)
+    assert errors_of(lambda: SubmitApplication().handle(draft, applicant)) == ["admission_type_id"]
+    assert errors_of(lambda: update.handle(draft, {"admission_type_id": catalog["readmission"].pk}, applicant)) == [
+        "admission_type_id"
+    ]
+    update.handle(draft, {"admission_type_id": catalog["freshman"].pk}, applicant)
+    submitted = SubmitApplication().handle(draft, applicant)
+
+    setter = SetApplicationAdmissionType()
+    with pytest.raises(PermissionDenied):
+        setter.handle(submitted, catalog["transfer"].pk, "Verified records", applicant)
+    assert errors_of(lambda: setter.handle(submitted, catalog["transfer"].pk, " ", reviewer)) == ["reason"]
+    setter.handle(submitted, catalog["transfer"].pk, "Verified transfer records", reviewer)
+    assert ActivityLog.objects.get(event="application.admission_type_changed").reason == "Verified transfer records"
+    submitted.refresh_from_db()
+    submitted.status = ApplicationStatus.CONFIRMED
+    submitted.save()
+    multiple.admission_types.set([catalog["freshman"]])
+    record = MatriculateApplicant().handle(submitted, TermFactory(published=True), reviewer)
+    assert record.admission_type_id == catalog["transfer"].pk
+    with pytest.raises(PermissionDenied):
+        setter.handle(submitted, catalog["freshman"].pk, "Too late", reviewer)

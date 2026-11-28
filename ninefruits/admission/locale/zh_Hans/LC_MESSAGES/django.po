@@ -913,3 +913,15 @@ msgstr "已发送新链接。"
 #: ninefruits/admission/notifications.py
 msgid "View application"
 msgstr "查看申请"
+
+msgid "Allowed admission types"
+msgstr "允许的入学类别"
+
+msgid "One type is assigned automatically. With multiple types, applicants choose one. Leave empty to collect no admission type on the application form."
+msgstr "仅设置一个类别时自动填写；设置多个时由申请人选择。留空则申请表不收集入学类别。"
+
+msgid "Set admission type"
+msgstr "设置入学类别"
+
+msgid "Select an admission type allowed for this cycle."
+msgstr "请选择本招生批次允许的入学类别。"

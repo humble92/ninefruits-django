@@ -915,3 +915,15 @@ msgstr "Qabul"
 #: ninefruits/admission/views/public.py
 msgid "A new link was sent."
 msgstr "Yangi havola yuborildi."
+
+msgid "Allowed admission types"
+msgstr "Ruxsat etilgan qabul turlari"
+
+msgid "One type is assigned automatically. With multiple types, applicants choose one. Leave empty to collect no admission type on the application form."
+msgstr "Bitta tur avtomatik belgilanadi. Bir nechta tur bo‘lsa, arizachi bittasini tanlaydi. Arizada qabul turini so‘ramaslik uchun bo‘sh qoldiring."
+
+msgid "Set admission type"
+msgstr "Qabul turini belgilash"
+
+msgid "Select an admission type allowed for this cycle."
+msgstr "Ushbu qabul davrida ruxsat etilgan turni tanlang."

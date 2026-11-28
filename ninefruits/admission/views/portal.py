@@ -169,7 +169,7 @@ class ApplicationDetailView(ApplicantMixin, View):
     def _application(self, request: HttpRequest, pk: int) -> Application:
         application: Application = get_object_or_404(
             Application.objects.filter(person_id=_person_id(request)).select_related(
-                "admission_cycle", "program", "student_record", "person"
+                "admission_cycle", "program", "student_record", "person", "admission_type"
             ),
             pk=pk,
         )
@@ -203,6 +203,7 @@ class ApplicationDetailView(ApplicantMixin, View):
             .select_related("document_type")
             .order_by("id")
         ]
+        admission_types = list(cycle.admission_types.order_by("sort_order", "code"))
         values = {
             "program_id": application.program_id,
             "admission_type_id": application.admission_type_id,
@@ -240,6 +241,11 @@ class ApplicationDetailView(ApplicantMixin, View):
                     cycle.programs.select_related("program"), key=lambda offered: str(offered.program.name)
                 ),
                 "document_types": document_types,
+                "has_admission_types": bool(admission_types),
+                "single_admission_type": admission_types[0]
+                if len(admission_types) == 1 and admission_types[0].is_active
+                else None,
+                "admission_types": [choice for choice in admission_types if choice.is_active],
                 "countries": sorted(Country.objects.filter(is_active=True), key=lambda country: str(country.name)),
                 "genders": Gender.choices,
                 "values": values,

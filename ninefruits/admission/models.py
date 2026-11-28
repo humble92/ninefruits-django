@@ -9,7 +9,7 @@ a cycle; uploaded documents are media in the ``documents`` collection with the c
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any, ClassVar, Self
+from typing import TYPE_CHECKING, Any, ClassVar, Self
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -24,6 +24,10 @@ from ninefruits.core.models import TimeStampedModel, VisibleQuerySet
 from ninefruits.i18n.fields import TranslatableJSONField
 from ninefruits.media.services import PDF_AND_IMAGES, HasMedia, MediaCollection
 from ninefruits.security.enums import Permission
+
+if TYPE_CHECKING:
+    from ninefruits.institution.models import LookupValue
+
 
 #: Code list of document types a cycle can ask for.
 DOCUMENT_TYPE_LOOKUP = "application_document_type"
@@ -85,6 +89,10 @@ class AdmissionCycle(TimeStampedModel):
         help_text=_("Admitted applicants must accept within this many days after the release. Empty: no deadline."),
     )
 
+    admission_types = models.ManyToManyField(
+        "institution.LookupValue", through="AdmissionCycleAdmissionType", blank=True
+    )
+
     objects = AdmissionCycleQuerySet.as_manager()
 
     class Meta:
@@ -112,6 +120,26 @@ class AdmissionCycle(TimeStampedModel):
 
     def is_rolling(self) -> bool:
         return self.closes_at is None
+
+    def staff_admission_types(self) -> models.QuerySet[LookupValue]:
+        from ninefruits.institution.models import LookupValue
+
+        choices = self.admission_types.filter(lookup_type__code=ADMISSION_TYPE_LOOKUP)
+        if not choices.exists():
+            choices = LookupValue.objects.of_type(ADMISSION_TYPE_LOOKUP)
+        return choices.filter(is_active=True).order_by("sort_order", "code")
+
+
+class AdmissionCycleAdmissionType(models.Model):
+    admission_cycle = models.ForeignKey(AdmissionCycle, on_delete=models.CASCADE, db_index=False)
+    admission_type = models.ForeignKey("institution.LookupValue", on_delete=models.RESTRICT, db_index=False)
+
+    class Meta:
+        db_table = "admission_cycle_admission_types"
+        unique_together = [("admission_cycle", "admission_type")]
+
+    def __str__(self) -> str:
+        return f"{self.admission_cycle_id}: {self.admission_type_id}"
 
 
 class AdmissionCycleProgram(TimeStampedModel):

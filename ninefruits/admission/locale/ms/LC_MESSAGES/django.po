@@ -915,3 +915,15 @@ msgstr "Kemasukan"
 #: ninefruits/admission/views/public.py
 msgid "A new link was sent."
 msgstr "Pautan baharu telah dihantar."
+
+msgid "Allowed admission types"
+msgstr "Jenis kemasukan yang dibenarkan"
+
+msgid "One type is assigned automatically. With multiple types, applicants choose one. Leave empty to collect no admission type on the application form."
+msgstr "Satu jenis ditetapkan secara automatik. Jika terdapat beberapa jenis, pemohon memilih satu. Biarkan kosong jika jenis kemasukan tidak perlu dikumpulkan."
+
+msgid "Set admission type"
+msgstr "Tetapkan jenis kemasukan"
+
+msgid "Select an admission type allowed for this cycle."
+msgstr "Pilih jenis kemasukan yang dibenarkan untuk pengambilan ini."

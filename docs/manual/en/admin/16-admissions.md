@@ -52,6 +52,7 @@ If an alumnus who has a student record but no account (for example alumni migrat
 | Release decisions immediately | When on, the applicant is told as soon as an admit/reject decision is saved (suited to rolling admission). When off, decisions are released together with **Release decisions** |
 | Days to accept an offer | How long admitted applicants have after the release to answer the offer. After the deadline the applicant can no longer answer; a staff member can record the response for them with a reason |
 | Programs offered, Capacity | Programs that can be applied to. Capacity is for reference and does not block admitting more applicants |
+| Allowed admission types | Choose active codes from **Reference > Code data > Admission type**. One type is assigned automatically. With multiple types, applicants must choose one to submit. Leave empty to omit the field from the application form. |
 | Documents | Chosen from the code data list **Application document type**. An application without the required documents cannot be submitted. Files may be PDF, JPEG or PNG (maximum size under Settings > Admissions) |
 
 The Korean university profile seeds document types (certificate of graduation or expected graduation, transcript, copy of ID card or passport, language test score) and admission types (new admission, transfer admission, readmission, special admission for international students). They can be added or renamed on the code data screen.
@@ -64,6 +65,9 @@ The Korean university profile seeds document types (certificate of graduation or
 2. If needed, mark it as under review with **Start review**.
 3. Click **Admit** or **Reject** (a decision note is required for a rejection). The decision can be changed until it is released.
 4. **Release decision**: from the button on the application screen (one application), from the application list by ticking several and running **Release decisions** from the action list (bulk), or with **Release decisions** in the row menu of the admission cycle list (also at the top of the cycle screen) (every unreleased decision in that cycle). On release the applicant receives an email and the decision can no longer be changed.
+
+Before creating the student record, admissions reviewers can use **Set admission type** to confirm or correct the selection and enter a reason. The change and its reason are audited, and the application’s type carries over to the student record.
+
 
 Every step (start review, decision, release, offer response, creating the student record) is recorded in the activity log.
 

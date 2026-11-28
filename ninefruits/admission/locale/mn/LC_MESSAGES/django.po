@@ -916,3 +916,15 @@ msgstr "Элсэлт"
 #: ninefruits/admission/views/public.py
 msgid "A new link was sent."
 msgstr "Шинэ холбоос илгээлээ."
+
+msgid "Allowed admission types"
+msgstr "Зөвшөөрсөн элсэлтийн төрлүүд"
+
+msgid "One type is assigned automatically. With multiple types, applicants choose one. Leave empty to collect no admission type on the application form."
+msgstr "Нэг төрөлтэй бол автоматаар онооно. Олон төрөлтэй бол өргөдөл гаргагч сонгоно. Өргөдлөөс элсэлтийн төрөл асуухгүй бол хоосон үлдээнэ."
+
+msgid "Set admission type"
+msgstr "Элсэлтийн төрөл тохируулах"
+
+msgid "Select an admission type allowed for this cycle."
+msgstr "Энэ элсэлтэд зөвшөөрсөн төрлийг сонгоно уу."

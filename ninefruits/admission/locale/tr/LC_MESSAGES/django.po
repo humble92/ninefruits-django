@@ -917,3 +917,15 @@ msgstr "Öğrenci kabul"
 #: ninefruits/admission/views/public.py
 msgid "A new link was sent."
 msgstr "Yeni bir bağlantı gönderildi."
+
+msgid "Allowed admission types"
+msgstr "İzin verilen kabul türleri"
+
+msgid "One type is assigned automatically. With multiple types, applicants choose one. Leave empty to collect no admission type on the application form."
+msgstr "Tek tür varsa otomatik atanır. Birden fazla tür varsa aday birini seçer. Başvuru formunda kabul türü sorulmayacaksa boş bırakın."
+
+msgid "Set admission type"
+msgstr "Kabul türünü belirle"
+
+msgid "Select an admission type allowed for this cycle."
+msgstr "Bu başvuru dönemi için izin verilen bir kabul türü seçin."

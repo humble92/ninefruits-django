@@ -915,3 +915,15 @@ msgstr "Tuyển sinh"
 #: ninefruits/admission/views/public.py
 msgid "A new link was sent."
 msgstr "Đã gửi liên kết mới."
+
+msgid "Allowed admission types"
+msgstr "Loại hình nhập học được phép"
+
+msgid "One type is assigned automatically. With multiple types, applicants choose one. Leave empty to collect no admission type on the application form."
+msgstr "Nếu chỉ có một loại, hệ thống tự gán. Nếu có nhiều loại, ứng viên chọn một. Để trống nếu không cần hỏi loại hình nhập học trên đơn."
+
+msgid "Set admission type"
+msgstr "Đặt loại hình nhập học"
+
+msgid "Select an admission type allowed for this cycle."
+msgstr "Chọn loại hình nhập học được phép trong đợt tuyển sinh này."

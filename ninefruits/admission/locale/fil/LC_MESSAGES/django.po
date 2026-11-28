@@ -916,3 +916,15 @@ msgstr "Admisyon"
 #: ninefruits/admission/views/public.py
 msgid "A new link was sent."
 msgstr "Nagpadala ng bagong link."
+
+msgid "Allowed admission types"
+msgstr "Mga pinapayagang uri ng pagpasok"
+
+msgid "One type is assigned automatically. With multiple types, applicants choose one. Leave empty to collect no admission type on the application form."
+msgstr "Kung iisa ang uri, awtomatiko itong itatalaga. Kung marami, pipili ang aplikante. Iwang blangko kung hindi kailangang itanong ang uri sa aplikasyon."
+
+msgid "Set admission type"
+msgstr "Itakda ang uri ng pagpasok"
+
+msgid "Select an admission type allowed for this cycle."
+msgstr "Pumili ng pinapayagang uri ng pagpasok para sa siklong ito."

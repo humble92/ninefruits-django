@@ -914,3 +914,15 @@ msgstr "การรับสมัคร"
 #: ninefruits/admission/views/public.py
 msgid "A new link was sent."
 msgstr "ส่งลิงก์ใหม่แล้ว"
+
+msgid "Allowed admission types"
+msgstr "ประเภทการเข้าเรียนที่อนุญาต"
+
+msgid "One type is assigned automatically. With multiple types, applicants choose one. Leave empty to collect no admission type on the application form."
+msgstr "หากมีประเภทเดียว ระบบจะกำหนดให้อัตโนมัติ หากมีหลายประเภท ผู้สมัครจะเลือกหนึ่งประเภท เว้นว่างหากไม่ต้องการเก็บประเภทในใบสมัคร"
+
+msgid "Set admission type"
+msgstr "กำหนดประเภทการเข้าเรียน"
+
+msgid "Select an admission type allowed for this cycle."
+msgstr "เลือกประเภทการเข้าเรียนที่อนุญาตในรอบนี้"
