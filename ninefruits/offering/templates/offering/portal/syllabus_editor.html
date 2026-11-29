@@ -10,7 +10,7 @@ assessment item posts the form back without saving.{% endcomment %}
         <p class="text-sm text-zinc-600">{{ section.term.name }} · {{ section.session.name }}</p>
     </div>
 
-    <form method="post" class="space-y-6" data-syllabus-form>
+    <form method="post" enctype="multipart/form-data" class="space-y-6" data-syllabus-form>
         {% csrf_token %}
         <section class="grid gap-4 rounded-lg border border-zinc-200 bg-white p-6 sm:grid-cols-2">
             <div>
@@ -53,6 +53,19 @@ assessment item posts the form back without saving.{% endcomment %}
                     {% for error in week.errors %}<p class="w-full text-sm text-red-600">{{ error }}</p>{% endfor %}
                 </div>
             {% endfor %}
+        </section>
+
+        <section class="space-y-3 rounded-lg border border-zinc-200 bg-white p-6">
+            <label for="syllabus-attachment" class="block font-medium">{% translate "Syllabus attachment" %}</label>
+            {% if attachment %}
+                <a href="{% url 'portal:syllabus_download' section.pk %}" class="block text-sm underline">{{ attachment.file_name }}</a>
+                <label class="flex items-center gap-2 text-sm">
+                    <input type="checkbox" name="remove_attachment" value="1"{% if remove_attachment %} checked{% endif %}> {% translate "Remove attachment" %}
+                </label>
+            {% endif %}
+            <p id="attachment-help" class="text-sm text-zinc-600">{% translate "PDF or Word (.docx), up to 10 MB. Selecting a new file replaces the current attachment." %}</p>
+            <input id="syllabus-attachment" type="file" name="attachment" accept=".pdf,.docx" aria-describedby="attachment-help" class="block max-w-full text-sm">
+            {% for error in errors.attachment %}<p class="text-sm text-red-600">{{ error }}</p>{% endfor %}
         </section>
 
         <button type="submit" name="save" value="1" class="rounded bg-zinc-900 px-4 py-2 text-sm font-medium text-white">{% translate "Save" %}</button>

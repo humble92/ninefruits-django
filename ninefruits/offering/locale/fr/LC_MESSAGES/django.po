@@ -823,3 +823,15 @@ msgstr "Publié"
 #: ninefruits/offering/views/portal.py
 msgid "Write"
 msgstr "Rédiger"
+
+msgid "Syllabus attachment"
+msgstr "Pièce jointe du plan de cours"
+
+msgid "Remove attachment"
+msgstr "Supprimer la pièce jointe"
+
+msgid "PDF or Word (.docx), up to 10 MB. Selecting a new file replaces the current attachment."
+msgstr "PDF ou Word (.docx), jusqu’à 10 Mo. Un nouveau fichier remplace la pièce jointe actuelle."
+
+msgid "Choose a valid PDF or Word (.docx) file up to 10 MB, or remove the current file separately."
+msgstr "Choisissez un fichier PDF ou Word (.docx) valide de 10 Mo maximum, ou supprimez le fichier actuel séparément."

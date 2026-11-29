@@ -823,3 +823,15 @@ msgstr "Eʼlon qilingan"
 #: ninefruits/offering/views/portal.py
 msgid "Write"
 msgstr "Yozish"
+
+msgid "Syllabus attachment"
+msgstr "Fan dasturi ilovasi"
+
+msgid "Remove attachment"
+msgstr "Ilovani olib tashlash"
+
+msgid "PDF or Word (.docx), up to 10 MB. Selecting a new file replaces the current attachment."
+msgstr "PDF yoki Word (.docx), ko‘pi bilan 10 MB. Yangi fayl joriy ilovani almashtiradi."
+
+msgid "Choose a valid PDF or Word (.docx) file up to 10 MB, or remove the current file separately."
+msgstr "Ko‘pi bilan 10 MB hajmdagi yaroqli PDF yoki Word (.docx) faylini tanlang yoki joriy faylni alohida olib tashlang."

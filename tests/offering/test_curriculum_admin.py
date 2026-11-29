@@ -5,13 +5,17 @@ second major and minor cases of the original file are in the person tests (Phase
 from __future__ import annotations
 
 from collections.abc import Iterator
+from io import BytesIO
 from typing import Any
+from zipfile import ZipFile
 
 import pytest
 from django.contrib.messages import get_messages
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client
 
 from ninefruits.curriculum.models import Course, CourseVersion, CurriculumRequirementSet
+from ninefruits.media.services import storage_for
 from ninefruits.offering.enums import SectionStatus
 from ninefruits.offering.models import Section
 from ninefruits.security.enums import MfaEnforcement, Permission
@@ -228,3 +232,68 @@ def test_instructors_write_and_publish_a_syllabus_in_the_portal(section: Section
 
     response = client.post(url, {"language": "en", "week": ["99"], "topic": ["x"], "save": "1"})
     assert response.status_code == 422
+
+
+def test_instructors_attach_replace_and_remove_a_private_syllabus(
+    settings: Any, tmp_path: Any, django_capture_on_commit_callbacks: Any
+) -> None:
+    settings.MEDIA_ROOT = tmp_path
+    instructor = User.objects.get(email="instructor@demo.test")
+    taught = Section.objects.taught_by(instructor.person_id).filter(status=SectionStatus.PUBLISHED).first()
+    assert taught is not None
+    writer = signed_in(instructor)
+    reader = signed_in(User.objects.get(email="student@demo.test"))
+    detail = f"/portal/sections/{taught.pk}/"
+    editor = f"{detail}syllabus/"
+    download = f"{editor}download/"
+    data = {"language": "en", "overview": "Trees and graphs", "save": "1"}
+    pdf = b"%PDF-1.4\n%%EOF\n"
+
+    assert Client().get(download).status_code == 302
+    assert reader.post(editor, {**data, "attachment": SimpleUploadedFile("forbidden.pdf", pdf)}).status_code == 403
+    assert writer.post(editor, {**data, "attachment": SimpleUploadedFile("first.pdf", pdf)}).status_code == 302
+    first = taught.syllabus.attachment()
+    assert first is not None
+    assert writer.get(download).status_code == 200
+    assert reader.get(download).status_code == 404
+    assert "first.pdf" not in reader.get(detail).content.decode()
+
+    assert writer.post(editor, {**data, "published": "1"}).status_code == 302
+    assert "first.pdf" in reader.get(detail).content.decode()
+    response = reader.get(download)
+    assert response.status_code == 200
+    assert response["X-Content-Type-Options"] == "nosniff"
+    assert response["Content-Disposition"].endswith('filename="first.pdf"')
+    assert b"".join(response.streaming_content) == pdf
+
+    invalid = writer.post(editor, {**data, "attachment": SimpleUploadedFile("invalid.pdf", b"plain text")})
+    assert invalid.status_code == 422
+    assert taught.syllabus.attachment() == first
+    assert reader.get(download).status_code == 200
+
+    word = BytesIO()
+    with ZipFile(word, "w") as docx:
+        docx.writestr(
+            "[Content_Types].xml", '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>'
+        )
+        docx.writestr(
+            "_rels/.rels", '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>'
+        )
+        docx.writestr(
+            "word/document.xml", '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"/>'
+        )
+    with django_capture_on_commit_callbacks(execute=True):
+        replaced = writer.post(
+            editor, {**data, "published": "1", "attachment": SimpleUploadedFile("second.docx", word.getvalue())}
+        )
+    assert replaced.status_code == 302, replaced.content.decode()
+    assert "second.docx" in reader.get(detail).content.decode()
+    assert not storage_for(first.disk).exists(first.path)
+
+    Section.objects.filter(pk=taught.pk).update(status=SectionStatus.DRAFT)
+    assert reader.get(download).status_code == 404
+    Section.objects.filter(pk=taught.pk).update(status=SectionStatus.PUBLISHED)
+    with django_capture_on_commit_callbacks(execute=True):
+        assert writer.post(editor, {**data, "published": "1", "remove_attachment": "1"}).status_code == 302
+    assert reader.get(download).status_code == 404
+    assert "Trees and graphs" in reader.get(detail).content.decode()

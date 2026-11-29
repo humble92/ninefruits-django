@@ -822,3 +822,15 @@ msgstr "Nakalathala"
 #: ninefruits/offering/views/portal.py
 msgid "Write"
 msgstr "Isulat"
+
+msgid "Syllabus attachment"
+msgstr "Kalakip ng silabus"
+
+msgid "Remove attachment"
+msgstr "Alisin ang kalakip"
+
+msgid "PDF or Word (.docx), up to 10 MB. Selecting a new file replaces the current attachment."
+msgstr "PDF o Word (.docx), hanggang 10 MB. Papalitan ng bagong file ang kasalukuyang kalakip."
+
+msgid "Choose a valid PDF or Word (.docx) file up to 10 MB, or remove the current file separately."
+msgstr "Pumili ng wastong PDF o Word (.docx) na hanggang 10 MB, o alisin nang hiwalay ang kasalukuyang file."

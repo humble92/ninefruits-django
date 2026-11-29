@@ -823,3 +823,15 @@ msgstr "Yayımlandı"
 #: ninefruits/offering/views/portal.py
 msgid "Write"
 msgstr "Yaz"
+
+msgid "Syllabus attachment"
+msgstr "Ders izlencesi eki"
+
+msgid "Remove attachment"
+msgstr "Eki kaldır"
+
+msgid "PDF or Word (.docx), up to 10 MB. Selecting a new file replaces the current attachment."
+msgstr "PDF veya Word (.docx), en fazla 10 MB. Yeni dosya mevcut ekin yerini alır."
+
+msgid "Choose a valid PDF or Word (.docx) file up to 10 MB, or remove the current file separately."
+msgstr "En fazla 10 MB boyutunda geçerli bir PDF veya Word (.docx) dosyası seçin ya da mevcut dosyayı ayrı olarak kaldırın."

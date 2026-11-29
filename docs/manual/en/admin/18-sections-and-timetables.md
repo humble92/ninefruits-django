@@ -44,12 +44,14 @@ In the **Reserved seats** tab set aside seats for groups of students (e.g. 30 se
 
 The instructor writes it in the portal under **My teaching** (it also opens from the **Syllabus** button on the section screen). They enter the overview, learning objectives, textbooks and materials, course policies, assessment (items and weights) and the weekly plan; once **Published** it is visible to students.
 
+Use **Syllabus attachment** to add a PDF or Word (.docx) file up to 10 MB. Save the syllabus to add, replace, or remove its attachment. Students can download the file when both the section and the syllabus are published.
+
 ## Copying from another term
 
 **Copy from another term** in the section list starts from the plan of an earlier term (usually the same term of last year). Check the result with **Preview only** first.
 
 - Sections that were not cancelled and are within your scope are copied as drafts.
-- Copied along: instructors still employed, meeting times and rooms, reserved seats (the opening time is shifted by the difference between the terms' start dates), the syllabus (as an unpublished draft).
+- Copied along: instructors still employed, meeting times and rooms, reserved seats (the opening time is shifted by the difference between the terms' start dates), the syllabus text (as an unpublished draft). Attach a file on the copied section if needed.
 - Sessions are matched by code (whole term if there is none). The course version is taken as of the new session's start date.
 - Sections whose section number already exists in the target term are skipped; when a room is already taken, the section is copied without the room. The result notification lists the skipped sections and those that need a check.
 

@@ -11,7 +11,7 @@ and ``section_instructors``), and frees the meetings of a cancelled section (tri
 from __future__ import annotations
 
 from datetime import datetime, time
-from typing import Any, Self
+from typing import Any, ClassVar, Self
 
 from django.conf import settings
 from django.db import models
@@ -23,6 +23,8 @@ from ninefruits.core.models import TimeStampedModel, VisibleQuerySet
 from ninefruits.core.targeting import TargetCriteriaField, TargetSubject
 from ninefruits.grading.enums import EvaluationMethod
 from ninefruits.i18n.fields import TranslatableJSONField
+from ninefruits.media.models import Media
+from ninefruits.media.services import HasMedia, MediaCollection
 from ninefruits.offering.enums import InstructorRole, SectionStatus
 from ninefruits.security.enums import Permission
 
@@ -347,12 +349,26 @@ class SectionSeatGroup(TimeStampedModel):
         super().save(*args, **kwargs)
 
 
-class Syllabus(TimeStampedModel):
+class Syllabus(HasMedia, TimeStampedModel):
     """The syllabus of a section, written by its instructors in one language. Content keys:
     overview, objectives, assessment (list of ``{item, weight}``), materials, weekly_plan (list
     of ``{week, topic}``), policies. Students see it once published."""
 
     PARTS = ("overview", "objectives", "materials", "policies")
+    ATTACHMENT_COLLECTION = "syllabus-attachment"
+    ATTACHMENT_MAX_BYTES = 10 * 1024 * 1024
+    ATTACHMENT_TYPES: ClassVar[dict[str, str]] = {
+        ".pdf": "application/pdf",
+        ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    }
+    media_collections: ClassVar[dict[str, MediaCollection]] = {
+        ATTACHMENT_COLLECTION: MediaCollection(
+            ATTACHMENT_COLLECTION, accepts=tuple(ATTACHMENT_TYPES.values()), max_size=ATTACHMENT_MAX_BYTES
+        )
+    }
+
+    def attachment(self) -> Media | None:
+        return self.get_first_media(self.ATTACHMENT_COLLECTION)
 
     section = models.OneToOneField(Section, on_delete=models.CASCADE, related_name="syllabus")
     language = models.CharField(pgettext_lazy("offering", "Language"), max_length=16)

@@ -824,3 +824,15 @@ msgstr "작성"
 #: ninefruits/offering/views/portal.py
 msgid "or"
 msgstr "또는"
+
+msgid "Syllabus attachment"
+msgstr "강의계획서 첨부 파일"
+
+msgid "Remove attachment"
+msgstr "첨부 파일 삭제"
+
+msgid "PDF or Word (.docx), up to 10 MB. Selecting a new file replaces the current attachment."
+msgstr "PDF 또는 Word(.docx), 최대 10MB. 새 파일을 선택하면 기존 첨부 파일이 교체됩니다."
+
+msgid "Choose a valid PDF or Word (.docx) file up to 10 MB, or remove the current file separately."
+msgstr "10MB 이하의 올바른 PDF 또는 Word(.docx) 파일을 선택하거나 기존 첨부 파일만 삭제하세요."

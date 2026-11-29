@@ -823,3 +823,15 @@ msgstr "Diterbitkan"
 #: ninefruits/offering/views/portal.py
 msgid "Write"
 msgstr "Tulis"
+
+msgid "Syllabus attachment"
+msgstr "Lampiran sukatan pelajaran"
+
+msgid "Remove attachment"
+msgstr "Buang lampiran"
+
+msgid "PDF or Word (.docx), up to 10 MB. Selecting a new file replaces the current attachment."
+msgstr "PDF atau Word (.docx), sehingga 10 MB. Fail baharu menggantikan lampiran semasa."
+
+msgid "Choose a valid PDF or Word (.docx) file up to 10 MB, or remove the current file separately."
+msgstr "Pilih fail PDF atau Word (.docx) yang sah sehingga 10 MB, atau buang fail semasa secara berasingan."

@@ -823,3 +823,15 @@ msgstr "Нийтэлсэн"
 #: ninefruits/offering/views/portal.py
 msgid "Write"
 msgstr "Бичих"
+
+msgid "Syllabus attachment"
+msgstr "Хичээлийн хөтөлбөрийн хавсралт"
+
+msgid "Remove attachment"
+msgstr "Хавсралтыг устгах"
+
+msgid "PDF or Word (.docx), up to 10 MB. Selecting a new file replaces the current attachment."
+msgstr "PDF эсвэл Word (.docx), 10 МБ хүртэл. Шинэ файл одоогийн хавсралтыг орлоно."
+
+msgid "Choose a valid PDF or Word (.docx) file up to 10 MB, or remove the current file separately."
+msgstr "10 МБ хүртэлх хүчинтэй PDF эсвэл Word (.docx) файл сонгох эсвэл одоогийн файлыг тусад нь устгана уу."

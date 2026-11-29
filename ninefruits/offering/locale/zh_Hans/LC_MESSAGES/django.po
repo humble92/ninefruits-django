@@ -824,3 +824,15 @@ msgstr "编写"
 #: ninefruits/offering/views/portal.py
 msgid "or"
 msgstr "或"
+
+msgid "Syllabus attachment"
+msgstr "教学大纲附件"
+
+msgid "Remove attachment"
+msgstr "删除附件"
+
+msgid "PDF or Word (.docx), up to 10 MB. Selecting a new file replaces the current attachment."
+msgstr "支持 PDF 或 Word（.docx），最大 10 MB。选择新文件会替换当前附件。"
+
+msgid "Choose a valid PDF or Word (.docx) file up to 10 MB, or remove the current file separately."
+msgstr "请选择不超过 10 MB 的有效 PDF 或 Word（.docx）文件，或单独删除当前文件。"

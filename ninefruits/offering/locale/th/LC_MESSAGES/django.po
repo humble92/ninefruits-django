@@ -824,3 +824,15 @@ msgstr "เผยแพร่แล้ว"
 #: ninefruits/offering/views/portal.py
 msgid "Write"
 msgstr "เขียน"
+
+msgid "Syllabus attachment"
+msgstr "ไฟล์แนบแผนการสอน"
+
+msgid "Remove attachment"
+msgstr "ลบไฟล์แนบ"
+
+msgid "PDF or Word (.docx), up to 10 MB. Selecting a new file replaces the current attachment."
+msgstr "PDF หรือ Word (.docx) สูงสุด 10 MB ไฟล์ใหม่จะแทนที่ไฟล์แนบปัจจุบัน"
+
+msgid "Choose a valid PDF or Word (.docx) file up to 10 MB, or remove the current file separately."
+msgstr "เลือกไฟล์ PDF หรือ Word (.docx) ที่ถูกต้องและมีขนาดไม่เกิน 10 MB หรือลบไฟล์ปัจจุบันแยกต่างหาก"

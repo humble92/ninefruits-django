@@ -823,3 +823,15 @@ msgstr "प्रकाशित"
 #: ninefruits/offering/views/portal.py
 msgid "Write"
 msgstr "लेख्नुहोस्"
+
+msgid "Syllabus attachment"
+msgstr "पाठ्ययोजनाको संलग्न फाइल"
+
+msgid "Remove attachment"
+msgstr "संलग्न फाइल हटाउनुहोस्"
+
+msgid "PDF or Word (.docx), up to 10 MB. Selecting a new file replaces the current attachment."
+msgstr "PDF वा Word (.docx), अधिकतम १० MB। नयाँ फाइलले हालको संलग्न फाइल बदल्छ।"
+
+msgid "Choose a valid PDF or Word (.docx) file up to 10 MB, or remove the current file separately."
+msgstr "१० MB सम्मको मान्य PDF वा Word (.docx) फाइल छान्नुहोस् वा हालको फाइल छुट्टै हटाउनुहोस्।"

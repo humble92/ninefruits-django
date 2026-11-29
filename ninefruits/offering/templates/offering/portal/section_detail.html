@@ -48,6 +48,9 @@
                 <p class="mb-3 rounded bg-amber-50 px-3 py-2 text-sm text-amber-800">{% translate "Draft: students do not see it until it is published." %}</p>
             {% endif %}
             <div class="space-y-4 text-sm">
+                {% if attachment %}
+                    <p><a href="{% url 'portal:syllabus_download' section.pk %}" class="underline">{{ attachment.file_name }}</a></p>
+                {% endif %}
                 {% for part in syllabus_parts %}
                     <div><h3 class="font-medium">{{ part.label }}</h3><p class="whitespace-pre-line text-zinc-700">{{ part.text }}</p></div>
                 {% endfor %}

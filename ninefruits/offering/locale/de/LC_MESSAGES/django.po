@@ -822,3 +822,15 @@ msgstr "Veröffentlicht"
 #: ninefruits/offering/views/portal.py
 msgid "Write"
 msgstr "Verfassen"
+
+msgid "Syllabus attachment"
+msgstr "Anhang zum Lehrplan"
+
+msgid "Remove attachment"
+msgstr "Anhang entfernen"
+
+msgid "PDF or Word (.docx), up to 10 MB. Selecting a new file replaces the current attachment."
+msgstr "PDF oder Word (.docx), bis zu 10 MB. Eine neue Datei ersetzt den aktuellen Anhang."
+
+msgid "Choose a valid PDF or Word (.docx) file up to 10 MB, or remove the current file separately."
+msgstr "Wählen Sie eine gültige PDF- oder Word-Datei (.docx) bis 10 MB oder entfernen Sie die aktuelle Datei separat."

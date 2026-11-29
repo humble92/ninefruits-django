@@ -824,3 +824,15 @@ msgstr "公開"
 #: ninefruits/offering/views/portal.py
 msgid "Write"
 msgstr "作成"
+
+msgid "Syllabus attachment"
+msgstr "シラバスの添付ファイル"
+
+msgid "Remove attachment"
+msgstr "添付ファイルを削除"
+
+msgid "PDF or Word (.docx), up to 10 MB. Selecting a new file replaces the current attachment."
+msgstr "PDF または Word（.docx）、最大 10 MB。新しいファイルで現在の添付ファイルを置き換えます。"
+
+msgid "Choose a valid PDF or Word (.docx) file up to 10 MB, or remove the current file separately."
+msgstr "10 MB 以下の有効な PDF または Word（.docx）を選択するか、現在のファイルのみを削除してください。"

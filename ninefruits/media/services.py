@@ -243,12 +243,20 @@ def open_media(media: Media) -> IO[bytes]:
     return handle
 
 
-def delete_media(media: Media) -> None:
-    """Deletes the row and its directory (spatie removes the whole ``<id>/`` directory)."""
+def remove_media_files(media: Media) -> None:
+    """Remove stored bytes for a media row that has been deleted or rolled back."""
+    _delete_directory(storage_for(media.disk), media.directory)
+
+
+def delete_media(media: Media, *, after_commit: bool = False) -> None:
+    """Delete the row and its directory, optionally retaining the bytes until commit."""
     storage = storage_for(media.disk)
     directory = media.directory
     media.delete()
-    _delete_directory(storage, directory)
+    if after_commit:
+        transaction.on_commit(lambda: _delete_directory(storage, directory), robust=True)
+    else:
+        _delete_directory(storage, directory)
 
 
 def clear_collection(owner: models.Model, collection: str = "default") -> int:

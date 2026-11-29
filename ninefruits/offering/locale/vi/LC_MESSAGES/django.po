@@ -823,3 +823,15 @@ msgstr "Đã công bố"
 #: ninefruits/offering/views/portal.py
 msgid "Write"
 msgstr "Soạn"
+
+msgid "Syllabus attachment"
+msgstr "Tệp đính kèm đề cương"
+
+msgid "Remove attachment"
+msgstr "Xóa tệp đính kèm"
+
+msgid "PDF or Word (.docx), up to 10 MB. Selecting a new file replaces the current attachment."
+msgstr "PDF hoặc Word (.docx), tối đa 10 MB. Tệp mới sẽ thay thế tệp đính kèm hiện tại."
+
+msgid "Choose a valid PDF or Word (.docx) file up to 10 MB, or remove the current file separately."
+msgstr "Chọn tệp PDF hoặc Word (.docx) hợp lệ, tối đa 10 MB, hoặc xóa riêng tệp hiện tại."

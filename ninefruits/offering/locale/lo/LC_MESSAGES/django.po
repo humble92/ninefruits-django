@@ -823,3 +823,15 @@ msgstr "ຂຽນ"
 #: ninefruits/offering/views/portal.py
 msgid "or"
 msgstr "ຫຼື"
+
+msgid "Syllabus attachment"
+msgstr "ໄຟລ໌ແນບແຜນການສອນ"
+
+msgid "Remove attachment"
+msgstr "ລຶບໄຟລ໌ແນບ"
+
+msgid "PDF or Word (.docx), up to 10 MB. Selecting a new file replaces the current attachment."
+msgstr "PDF ຫຼື Word (.docx), ສູງສຸດ 10 MB. ໄຟລ໌ໃໝ່ຈະແທນໄຟລ໌ແນບປັດຈຸບັນ."
+
+msgid "Choose a valid PDF or Word (.docx) file up to 10 MB, or remove the current file separately."
+msgstr "ເລືອກໄຟລ໌ PDF ຫຼື Word (.docx) ທີ່ຖືກຕ້ອງບໍ່ເກີນ 10 MB ຫຼືລຶບໄຟລ໌ປັດຈຸບັນແຍກຕ່າງຫາກ."

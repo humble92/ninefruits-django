@@ -823,3 +823,15 @@ msgstr "Опубликована"
 #: ninefruits/offering/views/portal.py
 msgid "Write"
 msgstr "Написать"
+
+msgid "Syllabus attachment"
+msgstr "Приложение к программе курса"
+
+msgid "Remove attachment"
+msgstr "Удалить приложение"
+
+msgid "PDF or Word (.docx), up to 10 MB. Selecting a new file replaces the current attachment."
+msgstr "PDF или Word (.docx), до 10 МБ. Новый файл заменит текущее приложение."
+
+msgid "Choose a valid PDF or Word (.docx) file up to 10 MB, or remove the current file separately."
+msgstr "Выберите действительный файл PDF или Word (.docx) до 10 МБ либо удалите текущий файл отдельно."

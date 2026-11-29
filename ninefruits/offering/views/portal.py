@@ -22,6 +22,8 @@ from django.views import View
 
 from ninefruits.curriculum.enums import GradingBasis, RequisiteKind
 from ninefruits.i18n.fields import I18nSearchText
+from ninefruits.media.models import Media
+from ninefruits.media.views import PrivateMediaDownloadView
 from ninefruits.offering import teaching
 from ninefruits.offering.actions import UpdateSyllabus
 from ninefruits.offering.enums import SectionStatus
@@ -161,6 +163,7 @@ class SectionDetailView(LoginRequiredMixin, View):
             "requisite_groups": groups,
             "can_edit": can_edit,
             "syllabus": syllabus,
+            "attachment": syllabus.attachment() if syllabus else None,
             "syllabus_parts": _syllabus_parts(syllabus),
             "lms_links": _lms_links(section, request.user),
         }
@@ -192,6 +195,17 @@ def _syllabus_parts(syllabus: Syllabus | None) -> list[dict[str, str]]:
         for key in Syllabus.PARTS
         if syllabus.content.get(key)
     ]
+
+
+class SyllabusAttachmentDownloadView(PrivateMediaDownloadView):
+    def get_media(self, request: HttpRequest, **kwargs: Any) -> Media | None:
+        section = get_object_or_404(Section, pk=kwargs["pk"])
+        syllabus = get_object_or_404(Syllabus, section_id=section.pk)
+        if not can_edit_syllabus(request.user, section) and (
+            section.status != SectionStatus.PUBLISHED or not syllabus.is_published
+        ):
+            raise Http404
+        return syllabus.attachment()
 
 
 class SyllabusEditorView(LoginRequiredMixin, View):
@@ -256,7 +270,15 @@ class SyllabusEditorView(LoginRequiredMixin, View):
         to_save["weekly_plan"] = [week for week in content["weekly_plan"] if str(week["topic"]).strip()]
         to_save["assessment"] = [item for item in content["assessment"] if str(item["item"]).strip()]
         try:
-            UpdateSyllabus()(section, language, to_save, request.user, published)
+            UpdateSyllabus()(
+                section,
+                language,
+                to_save,
+                request.user,
+                published,
+                attachment=request.FILES.get("attachment"),
+                remove_attachment=request.POST.get("remove_attachment") == "1",
+            )
         except ValidationError as error:
             return self.render_editor(request, section, language, content, published, errors=error.message_dict)
         messages.success(request, _("Syllabus saved."))
@@ -273,11 +295,14 @@ class SyllabusEditorView(LoginRequiredMixin, View):
     ) -> HttpResponse:
         errors = errors or {}
         labels = _part_labels()
+        syllabus = Syllabus.objects.filter(section_id=section.pk).first()
         context = {
             "title": f"{_('Edit syllabus')} {section.label()}",
             "section": section,
             "language": language,
             "published": published,
+            "attachment": syllabus.attachment() if syllabus else None,
+            "remove_attachment": request.POST.get("remove_attachment") == "1",
             "parts": [
                 {"key": key, "label": labels[key], "value": content.get(key) or "", "errors": errors.get(key, [])}
                 for key in Syllabus.PARTS
