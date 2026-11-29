@@ -354,3 +354,7 @@ msgstr "%(count)s Punktwert(e) als Entwurf aus dem LMS geladen. Prüfen und spei
 #, python-format
 msgid "Open the course on %(platform)s"
 msgstr "Kurs auf %(platform)s öffnen"
+
+# key: lms.help.options
+msgid "Driver settings such as role ids, the course template or the organization (docs/lms-integration-guide.md section 5)."
+msgstr "Treibereinstellungen wie Rollen-IDs, die Kursvorlage oder die Organisation (docs/lms-integration-guide.md Abschnitt 5)."

@@ -354,3 +354,7 @@ msgstr "LMS-ээс %(count)s оноог ноорог болгон татлаа. 
 #, python-format
 msgid "Open the course on %(platform)s"
 msgstr "Хичээлийг %(platform)s дээр нээх"
+
+# key: lms.help.options
+msgid "Driver settings such as role ids, the course template or the organization (docs/lms-integration-guide.md section 5)."
+msgstr "Үүргийн ID, хичээлийн загвар, байгууллагын код зэрэг драйверын тохиргоо (docs/lms-integration-guide.md 5-р хэсэг)."

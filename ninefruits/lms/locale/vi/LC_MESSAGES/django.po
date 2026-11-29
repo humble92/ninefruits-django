@@ -354,3 +354,7 @@ msgstr "Đã tải %(count)s điểm từ LMS dưới dạng bản nháp. Hãy k
 #, python-format
 msgid "Open the course on %(platform)s"
 msgstr "Mở khóa học trên %(platform)s"
+
+# key: lms.help.options
+msgid "Driver settings such as role ids, the course template or the organization (docs/lms-integration-guide.md section 5)."
+msgstr "Thiết lập trình điều khiển như id vai trò, mẫu khóa học hoặc tổ chức (docs/lms-integration-guide.md mục 5)."

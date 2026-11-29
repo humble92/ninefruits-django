@@ -354,3 +354,7 @@ msgstr "Баллов загружено из LMS в черновик: %(count)s.
 #, python-format
 msgid "Open the course on %(platform)s"
 msgstr "Открыть курс в %(platform)s"
+
+# key: lms.help.options
+msgid "Driver settings such as role ids, the course template or the organization (docs/lms-integration-guide.md section 5)."
+msgstr "Настройки драйвера: идентификаторы ролей, шаблон курса или организация (docs/lms-integration-guide.md, раздел 5)."

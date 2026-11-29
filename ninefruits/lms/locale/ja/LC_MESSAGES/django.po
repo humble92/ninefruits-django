@@ -354,3 +354,7 @@ msgstr "LMS から %(count)s 件の得点を下書きとして読み込みまし
 #, python-format
 msgid "Open the course on %(platform)s"
 msgstr "%(platform)s でコースを開く"
+
+# key: lms.help.options
+msgid "Driver settings such as role ids, the course template or the organization (docs/lms-integration-guide.md section 5)."
+msgstr "ロールID、コーステンプレート、組織コードなどのドライバー設定(docs/lms-integration-guide.md 5節)。"

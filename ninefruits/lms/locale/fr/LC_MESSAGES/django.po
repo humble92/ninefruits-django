@@ -353,3 +353,7 @@ msgstr "%(count)s score(s) chargé(s) depuis le LMS comme brouillon. Vérifiez-l
 #, python-format
 msgid "Open the course on %(platform)s"
 msgstr "Ouvrir le cours sur %(platform)s"
+
+# key: lms.help.options
+msgid "Driver settings such as role ids, the course template or the organization (docs/lms-integration-guide.md section 5)."
+msgstr "Paramètres du pilote : identifiants de rôle, modèle de cours ou organisation (docs/lms-integration-guide.md section 5)."

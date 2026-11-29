@@ -4,6 +4,7 @@ the stored values."""
 
 from __future__ import annotations
 
+import json
 from typing import Any, ClassVar
 
 from django import forms
@@ -73,6 +74,18 @@ class LmsPlatformForm(forms.ModelForm):  # type: ignore[type-arg]
         + " "
         + _("One key=value per line, e.g. token=..."),
     )
+    options_text = forms.CharField(
+        label=_("Options"),
+        required=False,
+        max_length=CREDENTIALS_MAX,
+        widget=UnfoldAdminTextareaWidget(attrs={"rows": 4, "spellcheck": "false"}),
+        help_text=_(
+            "Driver settings such as role ids, the course template or the organization "
+            "(docs/lms-integration-guide.md section 5)."
+        )
+        + " "
+        + _("One key=value per line, e.g. token=..."),
+    )
 
     class Meta:
         model = LmsPlatform
@@ -93,6 +106,10 @@ class LmsPlatformForm(forms.ModelForm):  # type: ignore[type-arg]
         if not self.instance.pk:
             self.fields["driver"].initial = LmsDriver.NULL
         self.fields["credentials_text"].initial = ""
+        self.fields["options_text"].initial = "\n".join(
+            f"{key}={value if isinstance(value, str) else json.dumps(value)}"
+            for key, value in (self.instance.options or {}).items()
+        )
 
     def clean_code(self) -> str:
         code = str(self.cleaned_data["code"])
@@ -103,6 +120,9 @@ class LmsPlatformForm(forms.ModelForm):  # type: ignore[type-arg]
 
     def clean_credentials_text(self) -> dict[str, str]:
         return parse_credentials(self.cleaned_data.get("credentials_text") or "")
+
+    def clean_options_text(self) -> dict[str, str]:
+        return parse_credentials(self.cleaned_data.get("options_text") or "")
 
 
 @admin.register(LmsPlatform)
@@ -117,7 +137,7 @@ class LmsPlatformAdmin(CatalogAdmin):
     navigation_order = 10
     form = LmsPlatformForm
     fieldsets = (
-        (None, {"fields": ("code", "driver", "name", "base_url", "credentials_text")}),
+        (None, {"fields": ("code", "driver", "name", "base_url", "credentials_text", "options_text")}),
         (None, {"fields": ("is_active", "should_sync_enrollments", "should_pull_grades")}),
     )
     list_display = (
@@ -155,4 +175,5 @@ class LmsPlatformAdmin(CatalogAdmin):
         return int(getattr(obj, "link_total", 0))
 
     def save_model(self, request: HttpRequest, obj: LmsPlatform, form: Any, change: bool) -> None:
+        obj.options = form.cleaned_data.get("options_text") or {}
         SavePlatform()(obj, request.user, form.cleaned_data.get("credentials_text") or None)

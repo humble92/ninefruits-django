@@ -354,3 +354,7 @@ msgstr "%(count)s iskor ang nakuha mula sa LMS bilang draft. Suriin ang mga ito 
 #, python-format
 msgid "Open the course on %(platform)s"
 msgstr "Buksan ang asignatura sa %(platform)s"
+
+# key: lms.help.options
+msgid "Driver settings such as role ids, the course template or the organization (docs/lms-integration-guide.md section 5)."
+msgstr "Mga setting ng driver gaya ng role id, course template o organisasyon (docs/lms-integration-guide.md seksiyon 5)."

@@ -354,3 +354,7 @@ msgstr "%(count)s ta ball LMS dan qoralama sifatida yuklandi. Tekshiring va saql
 #, python-format
 msgid "Open the course on %(platform)s"
 msgstr "Kursni %(platform)s da ochish"
+
+# key: lms.help.options
+msgid "Driver settings such as role ids, the course template or the organization (docs/lms-integration-guide.md section 5)."
+msgstr "Rol ID, kurs shabloni yoki tashkilot kabi drayver sozlamalari (docs/lms-integration-guide.md 5-boʻlim)."

@@ -354,3 +354,7 @@ msgstr "%(platform)s 강좌 열기"
 #: ninefruits/lms/admin/platforms.py
 msgid "not implemented yet"
 msgstr "아직 구현되지 않음"
+
+# key: lms.help.options
+msgid "Driver settings such as role ids, the course template or the organization (docs/lms-integration-guide.md section 5)."
+msgstr "역할 ID, 강좌 템플릿, 기관 코드 등 드라이버 설정(docs/lms-integration-guide.md 5절)."

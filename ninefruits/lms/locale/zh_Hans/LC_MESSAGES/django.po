@@ -354,3 +354,7 @@ msgstr "在 %(platform)s 上打开课程"
 #: ninefruits/lms/admin/platforms.py
 msgid "not implemented yet"
 msgstr "尚未实现"
+
+# key: lms.help.options
+msgid "Driver settings such as role ids, the course template or the organization (docs/lms-integration-guide.md section 5)."
+msgstr "驱动程序设置，如角色 ID、课程模板或机构代码（docs/lms-integration-guide.md 第 5 节）。"

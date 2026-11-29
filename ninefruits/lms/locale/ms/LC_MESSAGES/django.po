@@ -354,3 +354,7 @@ msgstr "%(count)s markah dimuatkan daripada LMS sebagai draf. Semak dan simpan."
 #, python-format
 msgid "Open the course on %(platform)s"
 msgstr "Buka kursus di %(platform)s"
+
+# key: lms.help.options
+msgid "Driver settings such as role ids, the course template or the organization (docs/lms-integration-guide.md section 5)."
+msgstr "Tetapan pemacu seperti id peranan, templat kursus atau organisasi (docs/lms-integration-guide.md seksyen 5)."

@@ -1,8 +1,9 @@
 """Driver -> connector (original ``ConnectorRegistry``).
 
-Drivers come from :data:`ConnectorRegistry.DRIVERS` (the ``null`` driver), the optional
-``LMS_CONNECTORS`` setting (``{"moodle": "myuniversity.lms.MoodleConnector"}``, dotted paths of
-classes or factories) and :meth:`ConnectorRegistry.register` (an app's ``ready()``). A platform
+Drivers come from :data:`ConnectorRegistry.DRIVERS` (``null`` and the built-in Moodle, Open edX,
+D2L Brightspace, Blackboard Learn and Canvas connectors), the optional ``LMS_CONNECTORS`` setting
+(``{"moodle": "myuniversity.lms.MoodleConnector"}``, dotted paths of classes or factories; it
+replaces a built-in driver or adds one) and :meth:`ConnectorRegistry.register` (an app's ``ready()``). A platform
 on a driver without a connector fails loudly at sync time instead of silently doing nothing.
 Tests replace a connector with :meth:`ConnectorRegistry.override`::
 
@@ -32,7 +33,15 @@ class NoConnectorError(RuntimeError):
 
 
 class ConnectorRegistry:
-    DRIVERS: ClassVar[dict[str, str]] = {"null": "ninefruits.lms.connectors.null.NullConnector"}
+    #: Built-in drivers, one per ``LmsDriver`` value (ADR 0005-django-lms-connectors).
+    DRIVERS: ClassVar[dict[str, str]] = {
+        "null": "ninefruits.lms.connectors.null.NullConnector",
+        "moodle": "ninefruits.lms.connectors.moodle.MoodleConnector",
+        "openedx": "ninefruits.lms.connectors.openedx.OpenEdxConnector",
+        "brightspace": "ninefruits.lms.connectors.brightspace.BrightspaceConnector",
+        "blackboard": "ninefruits.lms.connectors.blackboard.BlackboardConnector",
+        "canvas": "ninefruits.lms.connectors.canvas.CanvasConnector",
+    }
 
     def __init__(self) -> None:
         self._factories: dict[str, ConnectorFactory | str] = {}

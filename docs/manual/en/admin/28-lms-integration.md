@@ -21,12 +21,25 @@ Finalized grades are not sent to the LMS. Course materials, assignments and quiz
 
 ## Platforms
 
-**LMS platforms**: code, name (per language), driver, base URL, credentials, active, synchronize rosters, pull final scores.
+**LMS platforms** have the following fields: code, name (per language), driver, base URL, credentials, options, active, synchronize rosters, pull final scores.
+
+| Driver | Credentials | Required options |
+|---|---|---|
+| **None (records only)** | None | None |
+| **Moodle** | `token` (web service token) | None (`category_id` and others are optional) |
+| **Open edX** | `client_id`, `client_secret` | `org`, `studio_url` |
+| **D2L Brightspace** | `client_id`, `private_key` (RSA private key PEM), optional `key_id` | `course_template_id`, `user_role_id`, `role_instructor`, `role_student` |
+| **Blackboard Learn** | `key`, `secret` | None (`data_source_id` recommended) |
+| **Canvas LMS** | `token` (administrator access token) | None (`account_id` recommended) |
 
 - Driver **None (records only)**: calls nothing and records what would be sent. Use it to check the flow or for demonstrations before integrating. The `DEMO` platform in the demo data uses it.
-- `Moodle`, `Open edX`: no connector yet (marked "not implemented yet"). When chosen, synchronizations are recorded as failed.
-- Turning **Active** on makes section publications and registration changes flow immediately from then on and includes the platform in the nightly reconcile.
+- The other drivers call the LMS's REST API directly. Courses are created with the code `{term}-{course}-{section}`. Users are first looked up by their institutional email among existing accounts and created only when none is found.
+- What to prepare in each LMS (service account, permissions, issuing tokens) and the full list of options are in section 5 of the [LMS integration guide](../../../lms-integration-guide.md#5-내장-커넥터와-플랫폼별-설정).
+- **D2L Brightspace** authenticates by signing with a private key. When registering the app in Brightspace, enter `https://{this system's address}/lms/{platform code}/jwks.json` as the JWKS URL. The address only works once the platform has been saved.
+- Turning **Active** on makes section publications and registration changes flow immediately from then on and includes the platform in the nightly reconcile. Try **Synchronize again** with one section on a test instance before turning it on.
 - **Credentials** are written one `key=value` per line (e.g. `token=...`). They are stored encrypted and never shown back. Leaving the field empty on edit keeps the stored values. The data change history does not hold the values either.
+  - Paste multi-line values such as D2L's `private_key` (PEM) on one line (`private_key=-----BEGIN PRIVATE KEY----- MIIE... -----END PRIVATE KEY-----`). The system restores the line breaks.
+- **Options** are also written as `key=value`, one per line (e.g. `role_student=110`). They are not secret, so the edit screen shows them again. Write yes/no values as `true`/`false`.
 
 ## Course links and sync logs
 
@@ -49,7 +62,11 @@ An API (`/api/v1/lms/platforms/...`) serves platforms that report results later 
 ## Frequently asked questions
 
 - **A student is missing in the LMS.** The student needs an account (user) to be synchronized. Without one, invite them ([chapter 14](14-merge-and-invitations.md)); the next reconcile adds them.
-- **A synchronization stays failed.** Read the message in the sync log. Expired credentials are common. Change the values in the platform's edit screen and **Synchronize again**.
+- **A synchronization stays failed.** Read the message in the sync log.
+  - `Credential [...] is missing` or `Option [...] is missing`: enter that credential or option.
+  - `HTTP 401` or `403`: the token has expired or lacks permissions.
+  - After correcting the values, **Synchronize again**.
+- **A student's registration was dropped, but they are still in Canvas.** By default Canvas "concludes" the enrollment and keeps the scores. Concluded students drop out of the course roster. To delete the enrollment entirely, use the option `unenroll_task=delete`.
 - **We switched platforms.** Create the new platform and turn the old one's Active off. Links are created separately per platform.
 
 ## Screens in this installation
@@ -57,8 +74,8 @@ An API (`/api/v1/lms/platforms/...`) serves platforms that report results later 
 The screens and features are those of the original (Filament, Livewire); some interactions differ.
 
 - Credentials are entered as `key=value` lines in a text field instead of the original's key/value table. Malformed lines are refused with their line number.
-- A platform's **options** (role ids per platform and the like) have no field on screen. Developers set them when a connector needs them ([integration guide](../../../lms-integration-guide.md) section 3).
-- **Synchronize again** goes through a confirmation page. Connector errors (a driver without a connector, a platform outage) show as the message "Synchronization failed: ..." and the course link becomes Failed (the original showed an error page).
+- Options are also entered as `key=value` lines in a text field instead of the original's key/value table.
+- **Synchronize again** goes through a confirmation page. Connector errors (missing settings, a platform outage) show as the message "Synchronization failed: ..." and the course link becomes Failed (the original showed an error page).
 - Sync logs are read only. Opening a row shows the payload as JSON.
 - **Load scores from the LMS** on the grade entry screen is in the button row under the table. It shows the page again with only the score fields changed, keeping what was already typed. Nothing is saved until **Save draft**.
 - The integration API and the token commands (`api_issue_token`, `api_revoke_tokens`) are new in this installation (the original had no API).

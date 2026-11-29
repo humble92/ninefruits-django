@@ -112,13 +112,13 @@ def test_links_the_course_its_members_and_the_user_logs_every_step_and_reconcile
     assert run("lms_reconcile", "TEST", "--dry-run")[0] == 0
     assert run("lms_reconcile", "NOPE")[0] == 1
 
-    # A driver without a connector fails the sync and marks the link.
+    # A real driver without its credentials fails the sync and marks the link (no call is made).
     lms.platform.driver = "moodle"
     lms.platform.save()
     assert run("lms_sync", "TEST", f"--term={lms.term.code}")[0] == 2
     link.refresh_from_db()
     assert link.status == LinkStatus.FAILED
-    assert "moodle" in link.last_error
+    assert "[moodle] Credential [token] is missing." in link.last_error
 
 
 class ScoringConnector(NullConnector):
@@ -222,19 +222,24 @@ def test_shows_the_course_link_in_the_portal_and_restricts_links_and_logs_by_per
             "name__zh-hans": "Moodle",
             "base_url": "https://moodle.test",
             "credentials_text": "token=s3cr3t-value",
+            "options_text": "role_student=5\ncourse_visible=false",
             "should_sync_enrollments": "on",
         },
     )
     assert response.status_code == 302, response.content.decode()[:2000]
     moodle = LmsPlatform.objects.get(code="MOODLE")
     assert moodle.credentials == {"token": "s3cr3t-value"}
+    assert moodle.options == {"role_student": "5", "course_visible": "false"}
     assert moodle.is_active is False
     with connection.cursor() as cursor:
         cursor.execute("SELECT credentials FROM lms_platforms WHERE code = %s", ["MOODLE"])
         stored = cursor.fetchone()[0]
     assert "s3cr3t" not in stored
     assert "s3cr3t" not in serializers.serialize("json", [moodle])
-    assert "s3cr3t" not in admin.get(f"/admin/lms/lmsplatform/{moodle.pk}/change/").content.decode()
+    change = admin.get(f"/admin/lms/lmsplatform/{moodle.pk}/change/").content.decode()
+    assert "s3cr3t" not in change
+    # Options are settings, not secrets: they are shown back for editing.
+    assert "role_student=5" in change
 
     context = session_context()
     context.for_user(lms.student.pk)
@@ -298,7 +303,8 @@ def test_resync_row_action_reports_success_and_connector_failures(
     lms.platform.driver = "openedx"
     lms.platform.save()
     response = admin.post(f"/admin/lms/lmscourselink/{link.pk}/resync/", follow=True)
-    assert "No connector for LMS driver [openedx]." in response.content.decode()
+    # A real driver without its configuration fails and the message says what is missing.
+    assert "[openedx] Option [org] is missing." in response.content.decode()
     link.refresh_from_db()
     assert link.status == LinkStatus.FAILED
 

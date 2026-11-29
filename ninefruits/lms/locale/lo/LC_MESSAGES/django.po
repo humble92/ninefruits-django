@@ -352,3 +352,7 @@ msgstr "ເປີດວິຊາໃນ %(platform)s"
 #: ninefruits/lms/admin/platforms.py
 msgid "not implemented yet"
 msgstr "ຍັງບໍ່ໄດ້ພັດທະນາ"
+
+# key: lms.help.options
+msgid "Driver settings such as role ids, the course template or the organization (docs/lms-integration-guide.md section 5)."
+msgstr "ການຕັ້ງຄ່າໄດຣເວີ ເຊັ່ນ ID ບົດບາດ, ແມ່ແບບວິຊາ ຫຼື ລະຫັດອົງກອນ (docs/lms-integration-guide.md ພາກ 5)."

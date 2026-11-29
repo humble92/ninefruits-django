@@ -17,6 +17,7 @@ urlpatterns = [
     path("", include("ninefruits.assessment.urls")),
     path("", include("ninefruits.attendance.urls")),
     path("", include("ninefruits.reporting.urls")),
+    path("", include("ninefruits.lms.urls")),
     path("", include("ninefruits.core.urls")),
 ]
 

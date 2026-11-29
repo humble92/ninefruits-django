@@ -21,12 +21,25 @@ Hindi ipinapadala sa LMS ang mga pinal na marka. Nasa LMS ang mga materyales ng 
 
 ## Mga platform
 
-**Mga platform ng LMS**: code, pangalan (bawat wika), driver, base URL, mga kredensyal, aktibo, i-sync ang mga roster, kunin ang mga pinal na iskor.
+May mga sumusunod na field ang **Mga platform ng LMS**: code, pangalan (bawat wika), driver, base URL, mga kredensyal, mga opsiyon, aktibo, i-sync ang mga roster, kunin ang mga pinal na iskor.
+
+| Driver | Mga kredensyal | Mga kinakailangang opsiyon |
+|---|---|---|
+| **Wala (nagtatala lamang)** | Wala | Wala |
+| **Moodle** | `token` (web service token) | Wala (opsiyonal ang `category_id` at iba pa) |
+| **Open edX** | `client_id`, `client_secret` | `org`, `studio_url` |
+| **D2L Brightspace** | `client_id`, `private_key` (PEM ng RSA private key), opsiyonal na `key_id` | `course_template_id`, `user_role_id`, `role_instructor`, `role_student` |
+| **Blackboard Learn** | `key`, `secret` | Wala (inirerekomenda ang `data_source_id`) |
+| **Canvas LMS** | `token` (access token ng administrator) | Wala (inirerekomenda ang `account_id`) |
 
 - Driver na **Wala (nagtatala lamang)**: walang tinatawagan at itinatala ang ipadadala sana. Gamitin ito para suriin ang daloy o para sa mga demonstrasyon bago mag-integrate. Ginagamit ito ng platform na `DEMO` sa demo data.
-- `Moodle`, `Open edX`: wala pang connector (minarkahang "hindi pa naipatutupad"). Kapag pinili, itinatala bilang nabigo ang mga sync.
-- Kapag in-on ang **Aktibo**, agad nang dumadaloy simula noon ang mga paglalathala ng seksiyon at mga pagbabago sa pagpapatala at isinasama ang platform sa gabi-gabing reconcile.
+- Direktang tinatawag ng ibang mga driver ang REST API ng LMS na iyon. Nililikha ang mga course gamit ang code na `{term}-{asignatura}-{seksiyon}`. Hinahanap muna ang mga user sa mga umiiral na account gamit ang email ng institusyon, at nililikha lamang kapag walang nahanap.
+- Nasa seksiyon 5 ng [gabay sa integrasyon ng LMS](../../../lms-integration-guide.md#5-내장-커넥터와-플랫폼별-설정) ang mga dapat ihanda sa bawat LMS (service account, mga pahintulot, pag-isyu ng token) at ang buong listahan ng mga opsiyon.
+- Nag-a-authenticate ang **D2L Brightspace** sa pamamagitan ng paglagda gamit ang private key. Kapag nirerehistro ang app sa Brightspace, ilagay ang `https://{address ng sistemang ito}/lms/{code ng platform}/jwks.json` bilang JWKS URL. Gumagana lamang ang address na ito kapag nai-save na ang platform.
+- Kapag in-on ang **Aktibo**, agad nang dumadaloy simula noon ang mga paglalathala ng seksiyon at mga pagbabago sa pagpapatala at isinasama ang platform sa gabi-gabing reconcile. Mainam na subukan muna ang **I-sync muli** sa isang seksiyon sa isang test instance bago ito i-on.
 - Isinusulat ang **Mga kredensyal** nang isang `key=value` bawat linya (hal. `token=...`). Iniimbak ang mga ito nang naka-encrypt at hindi na muling ipinapakita. Kapag iniwang walang laman ang field sa pag-edit, pinapanatili ang mga nakaimbak na value. Hindi rin hawak ng kasaysayan ng pagbabago ng datos ang mga value.
+  - I-paste sa iisang linya ang mga value na maraming linya, gaya ng `private_key` (PEM) ng D2L (`private_key=-----BEGIN PRIVATE KEY----- MIIE... -----END PRIVATE KEY-----`). Ibinabalik ng sistema ang mga line break.
+- Isinusulat din ang **Mga opsiyon** nang isang `key=value` bawat linya (hal. `role_student=110`). Hindi lihim ang mga ito, kaya muling ipinapakita sa screen ng pag-edit. Isulat ang mga value na oo/hindi bilang `true`/`false`.
 
 ## Mga link ng asignatura at log ng sync
 
@@ -49,7 +62,11 @@ Naglilingkod ang isang API (`/api/v1/lms/platforms/...`) sa mga platform na nag-
 ## Mga madalas itanong
 
 - **May mag-aaral na wala sa LMS.** Kailangan ng mag-aaral ng account (user) para ma-sync. Kung wala, imbitahan siya ([kabanata 14](14-merge-and-invitations.md)); idaragdag siya ng susunod na reconcile.
-- **Nananatiling nabigo ang isang sync.** Basahin ang mensahe sa log ng sync. Karaniwan ang mga nag-expire na kredensyal. Baguhin ang mga value sa screen ng pag-edit ng platform at **I-sync muli**.
+- **Nananatiling nabigo ang isang sync.** Basahin ang mensahe sa log ng sync.
+  - Kung `Credential [...] is missing` o `Option [...] is missing`, ilagay ang kredensyal o opsiyong iyon.
+  - Kung `HTTP 401` o `403`, nag-expire ang token o kulang ang mga pahintulot.
+  - Pagkatapos itama ang mga value, **I-sync muli**.
+- **Kinansela ang pagpapatala ng mag-aaral pero nasa Canvas pa rin siya.** Bilang default, "tinatapos" (conclude) ng Canvas ang enrollment at pinananatili ang mga iskor. Nawawala sa roster ng course ang mga mag-aaral na natapos na ang enrollment. Para tuluyang burahin, gamitin ang opsiyong `unenroll_task=delete`.
 - **Lumipat kami ng platform.** Gumawa ng bagong platform at i-off ang Aktibo ng luma. Hiwalay na ginagawa ang mga link bawat platform.
 
 ## Mga screen sa installation na ito
@@ -57,8 +74,8 @@ Naglilingkod ang isang API (`/api/v1/lms/platforms/...`) sa mga platform na nag-
 Ang mga screen at feature ay ang sa orihinal (Filament, Livewire); naiiba ang ilang interaksiyon.
 
 - Inilalagay ang mga kredensyal bilang mga linyang `key=value` sa isang text field sa halip na ang key/value table ng orihinal. Tinatanggihan ang mga maling linya kasama ang numero ng linya nito.
-- Walang field sa screen ang **mga opsiyon** ng platform (mga role id bawat platform at iba pa). Itinatakda ang mga ito ng mga developer kapag kailangan ng connector ([gabay sa integrasyon](../../../lms-integration-guide.md) seksiyon 3).
-- Dumadaan sa pahina ng kumpirmasyon ang **I-sync muli**. Ipinapakita ang mga error ng connector (driver na walang connector, pagkawala ng serbisyo ng platform) bilang mensaheng "Nabigo ang synchronization: ..." at nagiging Nabigo ang link ng asignatura (pahina ng error ang ipinapakita ng orihinal).
+- Inilalagay din ang mga opsiyon bilang mga linyang `key=value` sa isang text field sa halip na ang key/value table ng orihinal.
+- Dumadaan sa pahina ng kumpirmasyon ang **I-sync muli**. Ipinapakita ang mga error ng connector (kulang na setting, pagkawala ng serbisyo ng platform) bilang mensaheng "Nabigo ang synchronization: ..." at nagiging Nabigo ang link ng asignatura (pahina ng error ang ipinapakita ng orihinal).
 - Read-only ang mga log ng sync. Ipinapakita ng pagbukas ng row ang payload bilang JSON.
 - Nasa hanay ng mga button sa ilalim ng table ang **Kunin ang mga iskor mula sa LMS** sa screen ng pagpasok ng marka. Ipinapakita nitong muli ang pahina na ang mga field ng iskor lamang ang binago, at pinapanatili ang na-type na. Walang sine-save hanggang **I-save ang draft**.
 - Bago sa installation na ito ang API ng integrasyon at ang mga command ng token (`api_issue_token`, `api_revoke_tokens`) (walang API ang orihinal).

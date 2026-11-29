@@ -352,3 +352,7 @@ msgstr "LMS üzerinden %(count)s puan taslak olarak yüklendi. Kontrol edip kayd
 #, python-format
 msgid "Open the course on %(platform)s"
 msgstr "Dersi %(platform)s üzerinde aç"
+
+# key: lms.help.options
+msgid "Driver settings such as role ids, the course template or the organization (docs/lms-integration-guide.md section 5)."
+msgstr "Rol kimlikleri, ders şablonu veya kurum gibi sürücü ayarları (docs/lms-integration-guide.md bölüm 5)."

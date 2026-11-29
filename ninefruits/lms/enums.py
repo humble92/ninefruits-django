@@ -14,12 +14,16 @@ class LinkStatus(models.TextChoices):
 
 
 class LmsDriver(models.TextChoices):
-    """Which connector talks to the platform. Only ``null`` (records, no calls) ships; the others
-    are named so platforms can be prepared (``ConnectorRegistry`` fails them loudly)."""
+    """Which connector talks to the platform (``ConnectorRegistry``). ``null`` records what would be
+    sent without calling anything; the others call the platform's REST API
+    (``docs/lms-integration-guide.md``)."""
 
     NULL = "null", _("None (records only)")
     MOODLE = "moodle", "Moodle"
     OPENEDX = "openedx", "Open edX"
+    BRIGHTSPACE = "brightspace", "D2L Brightspace"
+    BLACKBOARD = "blackboard", "Blackboard Learn"
+    CANVAS = "canvas", "Canvas LMS"
 
 
 class SyncOperation(models.TextChoices):

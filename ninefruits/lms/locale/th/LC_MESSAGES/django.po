@@ -354,3 +354,7 @@ msgstr "ดึงคะแนนจาก LMS เป็นฉบับร่า�
 #, python-format
 msgid "Open the course on %(platform)s"
 msgstr "เปิดรายวิชาบน %(platform)s"
+
+# key: lms.help.options
+msgid "Driver settings such as role ids, the course template or the organization (docs/lms-integration-guide.md section 5)."
+msgstr "การตั้งค่าไดรเวอร์ เช่น รหัสบทบาท แม่แบบรายวิชา หรือรหัสองค์กร (docs/lms-integration-guide.md หัวข้อ 5)"

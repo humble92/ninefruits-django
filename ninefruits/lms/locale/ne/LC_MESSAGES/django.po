@@ -354,3 +354,7 @@ msgstr "LMS बाट %(count)s अङ्क मस्यौदाका रू�
 #, python-format
 msgid "Open the course on %(platform)s"
 msgstr "%(platform)s मा विषय खोल्नुहोस्"
+
+# key: lms.help.options
+msgid "Driver settings such as role ids, the course template or the organization (docs/lms-integration-guide.md section 5)."
+msgstr "भूमिका ID, पाठ्यक्रम टेम्प्लेट वा संस्था जस्ता ड्राइभर सेटिङ (docs/lms-integration-guide.md खण्ड ५)।"
