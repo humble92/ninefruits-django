@@ -200,7 +200,7 @@ uv run manage.py api_issue_token moodle-sync@example.ac.kr --days=365 --reason="
 | `timeout` | `30` | HTTP 제한 시간(초) |
 | `role_instructor`, `role_student` | 드라이버별 | 플랫폼 역할 ID 또는 이름 |
 
-예/아니요 옵션은 `false`, `0`, `no`, `off`를 거짓으로 읽는다.
+예/아니요 옵션은 `false`, `0`, `no`, `off`를 거짓으로 읽는다. 키가 없거나 값이 비어 있으면 기본값을 쓴다.
 
 #### 5.1.3 오류와 재시도
 

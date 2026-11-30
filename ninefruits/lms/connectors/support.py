@@ -90,11 +90,15 @@ def option(platform: LmsPlatform, key: str, default: Any = None) -> Any:
 
 
 def flag(platform: LmsPlatform, key: str, default: bool) -> bool:
-    """A yes/no option: the admin form stores text, so ``false``, ``0``, ``no`` and ``off`` are false."""
+    """A yes/no option: the admin form stores text, so ``false``, ``0``, ``no`` and ``off`` are false.
+    A missing or blank value gives the default."""
     value = option(platform, key, default)
     if isinstance(value, bool):
         return value
-    return str(value).strip().lower() not in ("false", "0", "no", "off")
+    text = str(value).strip().lower()
+    if not text:
+        return default
+    return text not in ("false", "0", "no", "off")
 
 
 def required_option(platform: LmsPlatform, key: str) -> str:

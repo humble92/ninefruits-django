@@ -85,13 +85,22 @@ def test_options_as_the_admin_form_stores_them(setup: Lms) -> None:
     moodle = platform(
         "moodle",
         {},
-        {"role_student": "6", "roles": {"instructor": 4}, "course_visible": "false", "create_users": "yes"},
+        {
+            "role_student": "6",
+            "roles": {"instructor": 4},
+            "course_visible": "false",
+            "create_users": "yes",
+            "publish_courses": "",
+            "course_available": "  ",
+        },
     )
     assert support.role(moodle, "student", {"student": 5}) == "6"
     assert support.role(moodle, "instructor", {}) == "4"
     assert support.flag(moodle, "course_visible", True) is False
     assert support.flag(moodle, "create_users", False) is True
     assert support.flag(moodle, "missing", True) is True
+    assert support.flag(moodle, "publish_courses", False) is False
+    assert support.flag(moodle, "course_available", False) is False
 
 
 @respx.mock
